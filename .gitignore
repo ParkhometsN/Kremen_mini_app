@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.fig
+.DS_Store
+.design/
+.private/
+*.tar.gz
+
+.tgcloud/
+*.sqlite*
+*.db
+tgcloud/tasks/provision.js

@@ -1,0 +1,6 @@
+import fs from 'node:fs';
+import {parseFigBinary,resolveVectorNodePaths} from 'openfig-core';
+const doc=parseFigBinary(fs.readFileSync('.design/kremen.canvas'));
+const color=p=>{const c=p?.color;return c?`rgb(${[c.r,c.g,c.b].map(x=>Math.round(x*255)).join(',')})`:'#111'};
+function render(id,root=false){const n=doc.nodeMap.get(id);if(!n||n.visible===false)return '';const t=n.transform;const paths=(n.fillPaints?.some(p=>p.visible!==false) ? resolveVectorNodePaths(doc,n).fill : []);const content=paths.map(p=>`<path d="${p.svgPath}" fill="${color(p.paints?.[0]||n.fillPaints?.[0])}" fill-rule="${p.windingRule==='ODD'?'evenodd':'nonzero'}"/>`).join('')+(doc.childrenMap.get(id)||[]).map(c=>render(`${c.guid.sessionID}:${c.guid.localID}`)).join('');return `<g${!root&&t?` transform="matrix(${t.m00} ${t.m10} ${t.m01} ${t.m11} ${t.m02} ${t.m12})"`:''}>${content}</g>`;}
+for(const [name,id] of [['wordmark','1667:107'],['monogram','1667:103'],['home','1667:94'],['branches','1667:98'],['profile','1667:99']]){const n=doc.nodeMap.get(id);fs.writeFileSync(`public/assets/${name}.svg`,`<svg xmlns="http://www.w3.org/2000/svg" width="${n.size.x}" height="${n.size.y}" viewBox="0 0 ${n.size.x} ${n.size.y}">${render(id,true)}</svg>`);console.log(name,n.size);}

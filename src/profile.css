@@ -1,0 +1,18 @@
+.home.account-screen{background:#101010;padding-bottom:0}
+.account{display:flex;flex-direction:column;min-height:100%;letter-spacing:-.03em}
+.account-top{padding:clamp(28px,6vh,60px) 8% 0;background:#101010;color:#fff;display:flex;flex-direction:column}
+.account-top header{display:flex;align-items:center;justify-content:space-between}
+.account-top header strong{font-size:clamp(54px,16vw,76px);letter-spacing:-.06em;line-height:1;display:flex;align-items:center}
+.account-top header strong:after{content:'';width:.24em;height:.24em;border-radius:50%;background:#0073fa;margin-left:.16em}
+.account-top header span{text-align:right;font-size:clamp(16px,5vw,22px);font-weight:600;text-transform:capitalize;color:#b1b1b1}
+.account-top header small{font-size:inherit;color:#888}
+.account h1{font-size:clamp(21px,6.1vw,32px);font-weight:550;letter-spacing:-.04em;line-height:1.32;color:#919191;margin:clamp(26px,5vh,50px) 0;overflow-wrap:anywhere}
+.account h1 b,.account h1 button{color:#fafafa;font-weight:600;letter-spacing:inherit}
+.account .user-avatar{display:inline-grid;vertical-align:middle;width:1.1em;height:1.1em;font-size:inherit;margin:0 .22em;line-height:1;color:white;background:#157cff}
+.account .user-avatar img{grid-area:1/1;width:100%;height:100%;min-height:0}
+.account-list{background:#fff;flex:1;border-radius:clamp(32px,9vw,54px) clamp(32px,9vw,54px) 0 0;padding:16px 8% var(--nav-space)}
+.account-list button{display:flex;gap:12px;align-items:center;width:100%;min-height:66px;text-align:left;font-weight:550;letter-spacing:-.4px}
+.account-list button+button{border-top:1px solid #f3f3f4}
+.account-list svg{flex:none;color:#0073fa}
+.account-list small{margin-left:auto;color:#888;font-weight:400;text-align:right}
+@media(prefers-reduced-motion:no-preference){.account-list{animation:enter .35s ease-out}}
