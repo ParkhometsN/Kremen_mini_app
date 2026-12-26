@@ -64,3 +64,8 @@ dialog.giftbox{height:calc(94dvh - var(--top));max-height:calc(94dvh - var(--top
 .giftbox.premium .scale i.current{background:#ecf5ff}
 .home .giftbox.premium :is(p,.retry){color:#c9ddfa}
 .premium :is(.giftpreview,.design-wheel button[aria-pressed=true] img){box-shadow:0 0 0 1px #b0cffa66,0 12px 32px #040a16aa}
+.home dialog.giftbox:not(.choosing){overflow:hidden}
+.home dialog.giftbox:not(.choosing)>section{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:12px;scrollbar-width:none;container-type:size}
+.home dialog.giftbox:not(.choosing) .giftpreview{width:min(100%,48dvh,max(215px,100cqh - 175px))}
+.home dialog.giftbox footer{position:static}
+.home dialog.giftbox.premium footer{background:transparent;box-shadow:none}

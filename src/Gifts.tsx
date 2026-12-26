@@ -27,7 +27,7 @@ export function Gifts({save,homePage}:{homePage:()=>void;save:(g:import('./Demo'
   setOpened(true);setName(tag);setLink('');setMessage('');setSelf(true);
   pick(catalog.styles.indexOf(home));change(0);modal.current?.showModal();
  }
- function change(n:number){go(n);fail('');modal.current?.scrollTo(0,0)}
+ function change(n:number){go(n);fail('');modal.current?.querySelector("section")?.scrollTo(0,0)}
  const [busy,wait]=useState(false),[prepared,prepare]=useState<string>()
  function finish(){modal.current?.close();homePage()}
  async function next(){
