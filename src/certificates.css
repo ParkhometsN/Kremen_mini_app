@@ -2,7 +2,8 @@
 .certificates h2{font-size:21px;letter-spacing:-.8px;margin-bottom:14px}
 .cert-rail{display:flex;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;overflow-x:auto;scrollbar-width:none;border-radius:12px;box-shadow:0 4px 18px #17233718,0 0 0 1px #0000000c}
 .cert-rail::-webkit-scrollbar{display:none}
-.certificate{position:relative;flex:0 0 100%;margin-right:12px;aspect-ratio:473/298;scroll-snap-align:start;overflow:hidden;background:white;isolation:isolate;border-radius:10px}
+.certificate{position:relative;flex:0 0 78%;margin-right:12px;aspect-ratio:1;scroll-snap-align:start;overflow:hidden;background:white;border-radius:12px}
+.certificate img{display:block;width:100%;height:100%;object-fit:cover}
 .certificate>img,.certificate>svg,.foil{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .foil{background:linear-gradient(90deg,white 32%,#c6f7ff 33.4%,#358bdc 44%,#396698 63%,#484c54 100%)}
 .foil:after{content:'';position:absolute;inset:0;background:url('/assets/certificates/pattern.svg') center/100% 100% no-repeat;mix-blend-mode:color-dodge}

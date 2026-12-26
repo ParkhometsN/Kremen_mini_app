@@ -102,6 +102,8 @@ export function App(){
  useEffect(()=>{
   let current=true;
   setFailed(false);
+  const cached=cachedCatalog(shop.id);
+  if(cached)setData(cached);
   loadCatalog(shop.id).then(result=>{
    if(current)setData(result);
   }).catch(()=>{if(current)setFailed(true)});

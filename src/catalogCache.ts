@@ -2,15 +2,27 @@ import {cloud,hosted} from './cloud'
 import type {Catalog} from './types';
 
 const cache=new Map<number,{expires:number;data?:Catalog;request:Promise<Catalog>}>();
+const storageKey=(id:number)=>`kremen-catalog-${id}`;
+function storedCatalog(id:number):Catalog|undefined{
+ try{
+  const value=localStorage.getItem(storageKey(id));
+  if(!value)return;
+  const data=JSON.parse(value) as Catalog;
+  if(!Array.isArray(data.services)||!data.branch)return;
+  return {...data,stale:true};
+ }catch{return}
+}
 export function cachedCatalog(id:number){
  const item=cache.get(id);
- return item&&item.expires>Date.now()?item.data:undefined;
+ if(item?.data)return item.data;
+ return storedCatalog(id);
 }
 async function remoteCatalog(id:number){
- for(let attempt=0;attempt<3;attempt++){
-  try{return await cloud<Catalog>('catalog',{id})}catch{}
+ try{return await cloud<Catalog>('catalog',{id})}
+ catch{
+  try{return await cloud<Catalog>('catalog',{id,saved:true})}
+  catch{const stale=storedCatalog(id);if(stale)return stale;throw Error('Не удалось загрузить каталог')}
  }
- return cloud<Catalog>('catalog',{id,saved:true})
 }
 export function loadCatalog(id:number){
  const item=cache.get(id);
@@ -19,9 +31,11 @@ export function loadCatalog(id:number){
   if(!response.ok)throw Error();
   return response.json() as Promise<Catalog>
  })).then(data=>{
-  cache.set(id,{data,request,expires:Date.now()+60000});
-  return data;
- }).catch(error=>{cache.delete(id);throw error});
- cache.set(id,{expires:Date.now()+60000,request});
+  const fresh={...data,stale:!!data.stale};
+  cache.set(id,{data:fresh,request,expires:Date.now()+300000});
+  try{localStorage.setItem(storageKey(id),JSON.stringify(fresh))}catch{}
+  return fresh;
+ }).catch(error=>{cache.delete(id);const stale=storedCatalog(id);if(stale)return stale;throw error});
+ cache.set(id,{expires:Date.now()+300000,request});
  return request;
 }
