@@ -1,0 +1,970 @@
+{
+ "733381": {
+  "updatedAt": "2026-12-26T14:55:59.697Z",
+  "branch": {
+   "id": 733381,
+   "name": "KREMEN Международная",
+   "city": "Санкт-Петербург",
+   "address": "Санкт-Петербург, улица Турку, 13 к1",
+   "phone": "+7 999 050-65-55",
+   "schedule": "10:00-21:00",
+   "latitude": 59.866557,
+   "longitude": 30.38788,
+   "photos": []
+  },
+  "staff": [
+   {
+    "id": 4833741,
+    "name": "Людмила",
+    "role": "Мастер+ (Стрижка от 1700₽)",
+    "description": "",
+    "image": "/team/4833741.jpg",
+    "rating": 5,
+    "reviews": 107
+   },
+   {
+    "id": 5489541,
+    "name": "Екатерина",
+    "role": "Мастер (Стрижка от 1500₽)",
+    "description": "",
+    "image": "/team/5489541.jpg",
+    "rating": 5,
+    "reviews": 80
+   },
+   {
+    "id": 4919567,
+    "name": "Наталья",
+    "role": "Мастер + (Стрижка от 1700₽)",
+    "description": "",
+    "image": "/team/4919567.jpg",
+    "rating": 5,
+    "reviews": 142
+   },
+   {
+    "id": 2724534,
+    "name": "Артём (Отпуск с 01.01-12.01)",
+    "role": "Эксперт (Стрижка от 2300₽)",
+    "description": "",
+    "image": "/team/2724534.jpg",
+    "rating": 5,
+    "reviews": 573
+   },
+   {
+    "id": 2141948,
+    "name": "Антон Палыч",
+    "role": "Эксперт (Стрижка от 2300₽)",
+    "description": "",
+    "image": "/team/2141948.jpg",
+    "rating": 5,
+    "reviews": 422
+   },
+   {
+    "id": 2141947,
+    "name": "Дмитрий Сорокин",
+    "role": "Топ-Эксперт (Стрижка от 3500₽)",
+    "description": "",
+    "image": "/team/2141947.jpg",
+    "rating": 5,
+    "reviews": 461
+   }
+  ],
+  "services": [
+   {
+    "id": 33739860,
+    "title": "Стрижка",
+    "categoryId": 28710760,
+    "priceMin": 1500,
+    "priceMax": 2800,
+    "description": "",
+    "image": "https://assets.yclients.com/gallery_service_image/basic/8/82/82a11d66770074a_20261118182541.png",
+    "duration": null
+   },
+   {
+    "id": 33739870,
+    "title": "Удлиненная стрижка",
+    "categoryId": 28710760,
+    "priceMin": 1800,
+    "priceMax": 2800,
+    "description": "",
+    "image": "https://assets.yclients.com/gallery_service_image/basic/0/03/03d9fa3f9dca1b9_20261118182812.png",
+    "duration": null
+   },
+   {
+    "id": 33739845,
+    "title": "Оформление бороды/Бритьё опасной бритвой",
+    "categoryId": 28710760,
+    "priceMin": 1200,
+    "priceMax": 2300,
+    "description": "",
+    "image": "https://assets.yclients.com/gallery_service_image/basic/1/10/10fa20fed65ab21_20261118183014.png",
+    "duration": null
+   },
+   {
+    "id": 33739830,
+    "title": "Коррекция бороды (до 10 мм)",
+    "categoryId": 28710760,
+    "priceMin": 900,
+    "priceMax": 2000,
+    "description": "",
+    "image": "https://assets.yclients.com/gallery_service_image/basic/a/a5/a54b466f906ab1c_20261118183131.png",
+    "duration": null
+   },
+   {
+    "id": 33739825,
+    "title": "Детская стрижка (от 4 до 10 лет)",
+    "categoryId": 28710760,
+    "priceMin": 1300,
+    "priceMax": 2800,
+    "description": "",
+    "image": "https://assets.yclients.com/gallery_service_image/basic/4/45/45aaa698fd27be8_20261118182907.png",
+    "duration": null
+   },
+   {
+    "id": 33739855,
+    "title": "Папа + сын (до 10 лет)",
+    "categoryId": 28710760,
+    "priceMin": 2600,
+    "priceMax": 5000,
+    "description": "",
+    "image": "https://assets.yclients.com/gallery_service_image/basic/e/e9/e9cc490290aee20_20261118183222.png",
+    "duration": null
+   },
+   {
+    "id": 33739820,
+    "title": "Бритье начисто шейвером голова/лицо",
+    "categoryId": 28710760,
+    "priceMin": 900,
+    "priceMax": 1600,
+    "description": "",
+    "image": "https://assets.yclients.com/gallery_service_image/basic/e/e9/e995f5296a9f3b6_20261118183318.png",
+    "duration": null
+   },
+   {
+    "id": 33739865,
+    "title": "Стрижка машинкой, 1 насадка",
+    "categoryId": 28710760,
+    "priceMin": 600,
+    "priceMax": 1000,
+    "description": "",
+    "image": "https://assets.yclients.com/gallery_service_image/basic/c/cd/cd684aac9b2ef14_20261118183418.png",
+    "duration": null
+   },
+   {
+    "id": 33739835,
+    "title": "Коррекция стрижки",
+    "categoryId": 28710760,
+    "priceMin": 800,
+    "priceMax": 1800,
+    "description": "",
+    "image": "https://assets.yclients.com/gallery_service_image/basic/2/21/21898ca0ecd250f_20261118183537.png",
+    "duration": null
+   },
+   {
+    "id": 33739985,
+    "title": "Стрижка + Оформление бороды",
+    "categoryId": 28623175,
+    "priceMin": 2500,
+    "priceMax": 4500,
+    "description": "",
+    "image": "",
+    "duration": null
+   },
+   {
+    "id": 33739980,
+    "title": "Стрижка + Коррекция бороды",
+    "categoryId": 28623175,
+    "priceMin": 2200,
+    "priceMax": 4000,
+    "description": "",
+    "image": "",
+    "duration": null
+   },
+   {
+    "id": 33739995,
+    "title": "Удлиненная стрижка + Оформление бороды",
+    "categoryId": 28623175,
+    "priceMin": 2700,
+    "priceMax": 4500,
+    "description": "",
+    "image": "",
+    "duration": null
+   },
+   {
+    "id": 33290860,
+    "title": "Стрижка + Оформление бороды + Воск",
+    "categoryId": 28623175,
+    "priceMin": 2900,
+    "priceMax": 4200,
+    "description": "",
+    "image": "",
+    "duration": null
+   },
+   {
+    "id": 33290870,
+    "title": "Стрижка + Оформление бороды + Уход за лицом",
+    "categoryId": 28623175,
+    "priceMin": 3700,
+    "priceMax": 5000,
+    "description": "",
+    "image": "",
+    "duration": null
+   },
+   {
+    "id": 33290865,
+    "title": "Стрижка + Оформление бороды + Тонирование бороды",
+    "categoryId": 28623175,
+    "priceMin": 3300,
+    "priceMax": 4600,
+    "description": "",
+    "image": "",
+    "duration": null
+   },
+   {
+    "id": 10490394,
+    "title": "Комплексный уход за кожей лица VOLCARE",
+    "categoryId": 12017026,
+    "priceMin": 1200,
+    "priceMax": 1200,
+    "description": "",
+    "image": "https://assets.yclients.com/main_service_image/basic/c/c3/c3f21843a30737e_20260505162414.png",
+    "duration": null
+   },
+   {
+    "id": 19416814,
+    "title": "Детокс кожи головы VOLCARE",
+    "categoryId": 12017026,
+    "priceMin": 600,
+    "priceMax": 600,
+    "description": "",
+    "image": "https://assets.yclients.com/main_service_image/basic/e/e4/e4357ad8b78f18d_20260505162252.png",
+    "duration": null
+   },
+   {
+    "id": 10490391,
+    "title": "Воск",
+    "categoryId": 12017026,
+    "priceMin": 400,
+    "priceMax": 400,
+    "description": "",
+    "image": "https://assets.yclients.com/main_service_image/basic/7/75/75e64b1438ac80a_20250422171007.png",
+    "duration": null
+   },
+   {
+    "id": 10490401,
+    "title": "Патчи",
+    "categoryId": 12017026,
+    "priceMin": 200,
+    "priceMax": 200,
+    "description": "",
+    "image": "https://assets.yclients.com/main_service_image/basic/5/5f/5fadd6d1b219272_20250422171147.png",
+    "duration": null
+   },
+   {
+    "id": 10490393,
+    "title": "Камуфляж бороды (тонировка)",
+    "categoryId": 12017026,
+    "priceMin": 800,
+    "priceMax": 1200,
+    "description": "",
+    "image": "https://assets.yclients.com/main_service_image/basic/7/7b/7b7342aee5ad47f_20250422171032.png",
+    "duration": null
+   },
+   {
+    "id": 12017033,
+    "title": "Тонирование головы",
+    "categoryId": 12017026,
+    "priceMin": 1400,
+    "priceMax": 1400,
+    "description": "",
+    "image": "https://assets.yclients.com/main_service_image/basic/9/9a/9a4aa07711128b0_20250422171217.png",
+    "duration": null
+   },
+   {
+    "id": 10490387,
+    "title": "Укладка волос",
+    "categoryId": 12017026,
+    "priceMin": 500,
+    "priceMax": 500,
+    "description": "",
+    "image": "https://assets.yclients.com/main_service_image/basic/a/af/af6c5720ba038bd_20250422170941.png",
+    "duration": null
+   }
+  ],
+  "categories": [
+   {
+    "id": 28710760,
+    "title": "Основные услуги"
+   },
+   {
+    "id": 28623175,
+    "title": "Комплексные услуги"
+   },
+   {
+    "id": 12017026,
+    "title": "Дополнительные услуги"
+   }
+  ],
+  "stale": true
+ },
+ "222373": {
+  "updatedAt": "2026-12-26T14:55:59.770Z",
+  "branch": {
+   "id": 222373,
+   "name": "KREMEN Парк Победы",
+   "city": "Санкт-Петербург",
+   "address": "Санкт-Петербург, Московский проспект, 186 / Санкт-Петербург, Кузнецовская улица, 34",
+   "phone": "+7 931 299-44-64",
+   "schedule": "пн.-вс.:10:00-21:00",
+   "latitude": 59.871928,
+   "longitude": 30.321604,
+   "photos": []
+  },
+  "staff": [
+   {
+    "id": 6071001,
+    "name": "Владислава",
+    "role": "Мастер (Стрижка от 1500₽)",
+    "description": "",
+    "image": "/team/6071001.jpg",
+    "rating": 5,
+    "reviews": 37
+   },
+   {
+    "id": 4994378,
+    "name": "Людмила",
+    "role": "Мастер+ (Стрижка от 1700₽)",
+    "description": "",
+    "image": "/team/4994378.jpg",
+    "rating": 5,
+    "reviews": 107
+   },
+   {
+    "id": 5034996,
+    "name": "Данил",
+    "role": "Мастер+ (Стрижка от 1700₽)",
+    "description": "",
+    "image": "/team/5034996.jpg",
+    "rating": 5,
+    "reviews": 67
+   },
+   {
+    "id": 3490159,
+    "name": "Денис",
+    "role": "Эксперт (Стрижка от 2300₽)",
+    "description": "",
+    "image": "/team/3490159.jpg",
+    "rating": 5,
+    "reviews": 239
+   },
+   {
+    "id": 1304354,
+    "name": "Антон Палыч",
+    "role": "Эксперт (Стрижка от 2300₽)",
+    "description": "",
+    "image": "/team/1304354.jpg",
+    "rating": 5,
+    "reviews": 422
+   },
+   {
+    "id": 743557,
+    "name": "Дядя Андрей",
+    "role": "Эксперт (Стрижка от 2300₽)",
+    "description": "",
+    "image": "/team/743557.jpg",
+    "rating": 5,
+    "reviews": 658
+   },
+   {
+    "id": 1435312,
+    "name": "Сергей",
+    "role": "Топ-Эксперт (Стрижка от 2800₽)",
+    "description": "",
+    "image": "/team/1435312.jpg",
+    "rating": 5,
+    "reviews": 625
+   },
+   {
+    "id": 631151,
+    "name": "Дмитрий Сорокин",
+    "role": "Топ-Эксперт (Стрижка от 3500₽)",
+    "description": "",
+    "image": "/team/631151.jpg",
+    "rating": 5,
+    "reviews": 461
+   }
+  ],
+  "services": [
+   {
+    "id": 33739860,
+    "title": "Стрижка",
+    "categoryId": 28710760,
+    "priceMin": 1500,
+    "priceMax": 3500,
+    "description": "",
+    "image": "https://assets.yclients.com/gallery_service_image/basic/8/82/82a11d66770074a_20261118182541.png",
+    "duration": null
+   },
+   {
+    "id": 33739870,
+    "title": "Удлиненная стрижка",
+    "categoryId": 28710760,
+    "priceMin": 1800,
+    "priceMax": 3500,
+    "description": "",
+    "image": "https://assets.yclients.com/gallery_service_image/basic/0/03/03d9fa3f9dca1b9_20261118182812.png",
+    "duration": null
+   },
+   {
+    "id": 33739845,
+    "title": "Оформление бороды/Бритьё опасной бритвой",
+    "categoryId": 28710760,
+    "priceMin": 1200,
+    "priceMax": 3000,
+    "description": "",
+    "image": "https://assets.yclients.com/gallery_service_image/basic/1/10/10fa20fed65ab21_20261118183014.png",
+    "duration": null
+   },
+   {
+    "id": 33739830,
+    "title": "Коррекция бороды (до 10 мм)",
+    "categoryId": 28710760,
+    "priceMin": 900,
+    "priceMax": 2400,
+    "description": "",
+    "image": "https://assets.yclients.com/gallery_service_image/basic/a/a5/a54b466f906ab1c_20261118183131.png",
+    "duration": null
+   },
+   {
+    "id": 33739825,
+    "title": "Детская стрижка (от 4 до 10 лет)",
+    "categoryId": 28710760,
+    "priceMin": 1300,
+    "priceMax": 3500,
+    "description": "",
+    "image": "https://assets.yclients.com/gallery_service_image/basic/4/45/45aaa698fd27be8_20261118182907.png",
+    "duration": null
+   },
+   {
+    "id": 33739855,
+    "title": "Папа + сын (до 10 лет)",
+    "categoryId": 28710760,
+    "priceMin": 2600,
+    "priceMax": 6000,
+    "description": "",
+    "image": "https://assets.yclients.com/gallery_service_image/basic/e/e9/e9cc490290aee20_20261118183222.png",
+    "duration": null
+   },
+   {
+    "id": 34721950,
+    "title": "Бритье головы",
+    "categoryId": 28710760,
+    "priceMin": 1500,
+    "priceMax": 3500,
+    "description": "",
+    "image": "https://assets.yclients.com/main_service_image/basic/9/98/982864b1a4cf7b9_20261219160912.png",
+    "duration": null
+   },
+   {
+    "id": 33739820,
+    "title": "Бритье начисто шейвером голова/лицо",
+    "categoryId": 28710760,
+    "priceMin": 900,
+    "priceMax": 1600,
+    "description": "",
+    "image": "https://assets.yclients.com/gallery_service_image/basic/e/e9/e995f5296a9f3b6_20261118183318.png",
+    "duration": null
+   },
+   {
+    "id": 33739865,
+    "title": "Стрижка машинкой, 1 насадка",
+    "categoryId": 28710760,
+    "priceMin": 600,
+    "priceMax": 1000,
+    "description": "",
+    "image": "https://assets.yclients.com/gallery_service_image/basic/c/cd/cd684aac9b2ef14_20261118183418.png",
+    "duration": null
+   },
+   {
+    "id": 33739835,
+    "title": "Коррекция стрижки",
+    "categoryId": 28710760,
+    "priceMin": 800,
+    "priceMax": 2000,
+    "description": "",
+    "image": "https://assets.yclients.com/gallery_service_image/basic/2/21/21898ca0ecd250f_20261118183537.png",
+    "duration": null
+   },
+   {
+    "id": 33739985,
+    "title": "Стрижка + Оформление бороды",
+    "categoryId": 28623175,
+    "priceMin": 2500,
+    "priceMax": 5800,
+    "description": "",
+    "image": "",
+    "duration": null
+   },
+   {
+    "id": 33739980,
+    "title": "Стрижка + Коррекция бороды",
+    "categoryId": 28623175,
+    "priceMin": 2200,
+    "priceMax": 5300,
+    "description": "",
+    "image": "",
+    "duration": null
+   },
+   {
+    "id": 34275630,
+    "title": "Стрижка + Уход за кожей лица",
+    "categoryId": 28623175,
+    "priceMin": 2700,
+    "priceMax": 4700,
+    "description": "",
+    "image": "",
+    "duration": null
+   },
+   {
+    "id": 33739995,
+    "title": "Удлиненная стрижка + Оформление бороды",
+    "categoryId": 28623175,
+    "priceMin": 2700,
+    "priceMax": 4500,
+    "description": "",
+    "image": "",
+    "duration": null
+   },
+   {
+    "id": 33290860,
+    "title": "Стрижка + Оформление бороды + Воск",
+    "categoryId": 28623175,
+    "priceMin": 2900,
+    "priceMax": 4900,
+    "description": "",
+    "image": "",
+    "duration": null
+   },
+   {
+    "id": 33290870,
+    "title": "Стрижка + Оформление бороды + Уход за лицом",
+    "categoryId": 28623175,
+    "priceMin": 3700,
+    "priceMax": 5700,
+    "description": "",
+    "image": "",
+    "duration": null
+   },
+   {
+    "id": 33290865,
+    "title": "Стрижка + Оформление бороды + Тонирование бороды",
+    "categoryId": 28623175,
+    "priceMin": 3300,
+    "priceMax": 5700,
+    "description": "",
+    "image": "",
+    "duration": null
+   },
+   {
+    "id": 10490394,
+    "title": "Комплексный уход за кожей лица VOLCARE",
+    "categoryId": 12017026,
+    "priceMin": 1200,
+    "priceMax": 1200,
+    "description": "",
+    "image": "https://assets.yclients.com/main_service_image/basic/c/c3/c3f21843a30737e_20260505162414.png",
+    "duration": null
+   },
+   {
+    "id": 19416814,
+    "title": "Детокс кожи головы VOLCARE",
+    "categoryId": 12017026,
+    "priceMin": 600,
+    "priceMax": 600,
+    "description": "",
+    "image": "https://assets.yclients.com/main_service_image/basic/e/e4/e4357ad8b78f18d_20260505162252.png",
+    "duration": null
+   },
+   {
+    "id": 10490391,
+    "title": "Воск",
+    "categoryId": 12017026,
+    "priceMin": 400,
+    "priceMax": 400,
+    "description": "",
+    "image": "https://assets.yclients.com/main_service_image/basic/7/75/75e64b1438ac80a_20250422171007.png",
+    "duration": null
+   },
+   {
+    "id": 10490393,
+    "title": "Камуфляж бороды (тонировка)",
+    "categoryId": 12017026,
+    "priceMin": 800,
+    "priceMax": 1200,
+    "description": "",
+    "image": "https://assets.yclients.com/main_service_image/basic/7/7b/7b7342aee5ad47f_20250422171032.png",
+    "duration": null
+   },
+   {
+    "id": 12017033,
+    "title": "Тонирование головы",
+    "categoryId": 12017026,
+    "priceMin": 1400,
+    "priceMax": 1400,
+    "description": "",
+    "image": "https://assets.yclients.com/main_service_image/basic/9/9a/9a4aa07711128b0_20250422171217.png",
+    "duration": null
+   },
+   {
+    "id": 10490387,
+    "title": "Укладка волос",
+    "categoryId": 12017026,
+    "priceMin": 500,
+    "priceMax": 500,
+    "description": "",
+    "image": "https://assets.yclients.com/main_service_image/basic/a/af/af6c5720ba038bd_20250422170941.png",
+    "duration": null
+   },
+   {
+    "id": 10490401,
+    "title": "Патчи",
+    "categoryId": 12017026,
+    "priceMin": 200,
+    "priceMax": 200,
+    "description": "",
+    "image": "https://assets.yclients.com/main_service_image/basic/5/5f/5fadd6d1b219272_20250422171147.png",
+    "duration": null
+   }
+  ],
+  "categories": [
+   {
+    "id": 28710760,
+    "title": "Основные услуги"
+   },
+   {
+    "id": 28623175,
+    "title": "Комплексные услуги"
+   },
+   {
+    "id": 12017026,
+    "title": "Дополнительные услуги"
+   }
+  ],
+  "stale": true
+ },
+ "1444327": {
+  "updatedAt": "2026-12-26T14:55:59.661Z",
+  "branch": {
+   "id": 1444327,
+   "name": "KREMEN Комендантский",
+   "city": "Санкт-Петербург",
+   "address": "Санкт-Петербург, Планерная улица, 91 к2",
+   "phone": "+7 991 008-36-05",
+   "schedule": "пн.-ср.: 10:00-22:00",
+   "latitude": 60.032566,
+   "longitude": 30.200872,
+   "photos": []
+  },
+  "staff": [
+   {
+    "id": 6438155,
+    "name": "Виктория",
+    "role": "Мастер (Стрижка от 1500₽)",
+    "description": "",
+    "image": "/team/6438155.jpg",
+    "rating": 5,
+    "reviews": 68
+   },
+   {
+    "id": 4696473,
+    "name": "Саша",
+    "role": "Мастер+ (Стрижка от 1700₽)",
+    "description": "",
+    "image": "/team/4696473.jpg",
+    "rating": 5,
+    "reviews": 242
+   },
+   {
+    "id": 6663680,
+    "name": "Александр Маздаков",
+    "role": "Мастер (Стрижка от 1500₽)",
+    "description": "",
+    "image": "/team/6663680.jpg",
+    "rating": 5,
+    "reviews": 3
+   },
+   {
+    "id": 6248014,
+    "name": "Даня Фролов",
+    "role": "Мастер (Стрижка от 1500₽)",
+    "description": "",
+    "image": "/team/6248014.jpg",
+    "rating": 5,
+    "reviews": 31
+   },
+   {
+    "id": 4655373,
+    "name": "Виктор",
+    "role": "Мастер (Стрижка от 1500₽)",
+    "description": "",
+    "image": "/team/4655373.jpg",
+    "rating": 5,
+    "reviews": 47
+   },
+   {
+    "id": 4891947,
+    "name": "Алекс",
+    "role": "Мастер+ (Стрижка от 1700₽)",
+    "description": "",
+    "image": "/team/4891947.jpg",
+    "rating": 5,
+    "reviews": 237
+   },
+   {
+    "id": 4235370,
+    "name": "Данил",
+    "role": "Эксперт (Стрижка от 2300₽)",
+    "description": "",
+    "image": "/team/4235370.jpg",
+    "rating": 5,
+    "reviews": 344
+   }
+  ],
+  "services": [
+   {
+    "id": 33739860,
+    "title": "Стрижка",
+    "categoryId": 28710760,
+    "priceMin": 1500,
+    "priceMax": 2300,
+    "description": "",
+    "image": "https://assets.yclients.com/gallery_service_image/basic/8/82/82a11d66770074a_20261118182541.png",
+    "duration": null
+   },
+   {
+    "id": 33739870,
+    "title": "Удлиненная стрижка",
+    "categoryId": 28710760,
+    "priceMin": 1800,
+    "priceMax": 2500,
+    "description": "",
+    "image": "https://assets.yclients.com/gallery_service_image/basic/0/03/03d9fa3f9dca1b9_20261118182812.png",
+    "duration": null
+   },
+   {
+    "id": 33739845,
+    "title": "Оформление бороды/Бритьё опасной бритвой",
+    "categoryId": 28710760,
+    "priceMin": 1200,
+    "priceMax": 1900,
+    "description": "",
+    "image": "https://assets.yclients.com/gallery_service_image/basic/1/10/10fa20fed65ab21_20261118183014.png",
+    "duration": null
+   },
+   {
+    "id": 33739825,
+    "title": "Детская стрижка (от 4 до 10 лет)",
+    "categoryId": 28710760,
+    "priceMin": 1300,
+    "priceMax": 2300,
+    "description": "",
+    "image": "https://assets.yclients.com/gallery_service_image/basic/4/45/45aaa698fd27be8_20261118182907.png",
+    "duration": null
+   },
+   {
+    "id": 33739855,
+    "title": "Папа + сын (до 10 лет)",
+    "categoryId": 28710760,
+    "priceMin": 2600,
+    "priceMax": 3900,
+    "description": "",
+    "image": "https://assets.yclients.com/gallery_service_image/basic/e/e9/e9cc490290aee20_20261118183222.png",
+    "duration": null
+   },
+   {
+    "id": 33739820,
+    "title": "Бритье начисто шейвером голова/лицо",
+    "categoryId": 28710760,
+    "priceMin": 900,
+    "priceMax": 1400,
+    "description": "",
+    "image": "https://assets.yclients.com/gallery_service_image/basic/e/e9/e995f5296a9f3b6_20261118183318.png",
+    "duration": null
+   },
+   {
+    "id": 33739865,
+    "title": "Стрижка машинкой, 1 насадка",
+    "categoryId": 28710760,
+    "priceMin": 600,
+    "priceMax": 900,
+    "description": "",
+    "image": "https://assets.yclients.com/gallery_service_image/basic/c/cd/cd684aac9b2ef14_20261118183418.png",
+    "duration": null
+   },
+   {
+    "id": 33739830,
+    "title": "Коррекция бороды (до 10 мм)",
+    "categoryId": 28710760,
+    "priceMin": 900,
+    "priceMax": 1600,
+    "description": "",
+    "image": "https://assets.yclients.com/gallery_service_image/basic/a/a5/a54b466f906ab1c_20261118183131.png",
+    "duration": null
+   },
+   {
+    "id": 33739835,
+    "title": "Коррекция стрижки",
+    "categoryId": 28710760,
+    "priceMin": 800,
+    "priceMax": 1400,
+    "description": "",
+    "image": "https://assets.yclients.com/gallery_service_image/basic/2/21/21898ca0ecd250f_20261118183537.png",
+    "duration": null
+   },
+   {
+    "id": 33739985,
+    "title": "Стрижка + Оформление бороды",
+    "categoryId": 28623175,
+    "priceMin": 2500,
+    "priceMax": 3800,
+    "description": "",
+    "image": "",
+    "duration": null
+   },
+   {
+    "id": 33739995,
+    "title": "Удлиненная стрижка + Оформление бороды",
+    "categoryId": 28623175,
+    "priceMin": 2700,
+    "priceMax": 4000,
+    "description": "",
+    "image": "",
+    "duration": null
+   },
+   {
+    "id": 33739980,
+    "title": "Стрижка + Коррекция бороды",
+    "categoryId": 28623175,
+    "priceMin": 2200,
+    "priceMax": 3500,
+    "description": "",
+    "image": "",
+    "duration": null
+   },
+   {
+    "id": 34275630,
+    "title": "Стрижка + Уход за кожей лица",
+    "categoryId": 28623175,
+    "priceMin": 2700,
+    "priceMax": 3500,
+    "description": "",
+    "image": "",
+    "duration": null
+   },
+   {
+    "id": 33290860,
+    "title": "Стрижка + Оформление бороды + Воск",
+    "categoryId": 28623175,
+    "priceMin": 2900,
+    "priceMax": 4200,
+    "description": "",
+    "image": "",
+    "duration": null
+   },
+   {
+    "id": 33290870,
+    "title": "Стрижка + Оформление бороды + Уход за лицом",
+    "categoryId": 28623175,
+    "priceMin": 3700,
+    "priceMax": 5000,
+    "description": "",
+    "image": "",
+    "duration": null
+   },
+   {
+    "id": 33290865,
+    "title": "Стрижка + Оформление бороды + Тонирование бороды",
+    "categoryId": 28623175,
+    "priceMin": 3300,
+    "priceMax": 4600,
+    "description": "",
+    "image": "",
+    "duration": null
+   },
+   {
+    "id": 10490391,
+    "title": "Воск",
+    "categoryId": 12017026,
+    "priceMin": 400,
+    "priceMax": 400,
+    "description": "",
+    "image": "https://assets.yclients.com/main_service_image/basic/7/75/75e64b1438ac80a_20250422171007.png",
+    "duration": null
+   },
+   {
+    "id": 10490394,
+    "title": "Комплексный уход за кожей лица VOLCARE",
+    "categoryId": 12017026,
+    "priceMin": 1200,
+    "priceMax": 1200,
+    "description": "",
+    "image": "https://assets.yclients.com/main_service_image/basic/c/c3/c3f21843a30737e_20260505162414.png",
+    "duration": null
+   },
+   {
+    "id": 19416814,
+    "title": "Детокс кожи головы VOLCARE",
+    "categoryId": 12017026,
+    "priceMin": 600,
+    "priceMax": 600,
+    "description": "",
+    "image": "https://assets.yclients.com/main_service_image/basic/e/e4/e4357ad8b78f18d_20260505162252.png",
+    "duration": null
+   },
+   {
+    "id": 10490393,
+    "title": "Камуфляж бороды (тонировка)",
+    "categoryId": 12017026,
+    "priceMin": 800,
+    "priceMax": 1000,
+    "description": "",
+    "image": "https://assets.yclients.com/main_service_image/basic/7/7b/7b7342aee5ad47f_20250422171032.png",
+    "duration": null
+   },
+   {
+    "id": 12017033,
+    "title": "Тонирование головы",
+    "categoryId": 12017026,
+    "priceMin": 1400,
+    "priceMax": 1400,
+    "description": "",
+    "image": "https://assets.yclients.com/main_service_image/basic/9/9a/9a4aa07711128b0_20250422171217.png",
+    "duration": null
+   },
+   {
+    "id": 10490387,
+    "title": "Укладка волос",
+    "categoryId": 12017026,
+    "priceMin": 500,
+    "priceMax": 500,
+    "description": "",
+    "image": "https://assets.yclients.com/main_service_image/basic/a/af/af6c5720ba038bd_20250422170941.png",
+    "duration": null
+   }
+  ],
+  "categories": [
+   {
+    "id": 28710760,
+    "title": "Основные услуги"
+   },
+   {
+    "id": 28623175,
+    "title": "Комплексные услуги"
+   },
+   {
+    "id": 12017026,
+    "title": "Дополнительные услуги"
+   }
+  ],
+  "stale": true
+ }
+}

@@ -1,7 +1,7 @@
 import {FinishVisit} from './Coupons'
 import {Phone} from './Phone';
 import {useEffect,useState} from 'react';
-export type Appointment={completed?:boolean;discount?:number;total:string;start:number;end:number;address:string;shop:string;service:string;master:string;phone:string;lat:number;lon:number};
+export type Appointment={giftPaid?:number;completed?:boolean;discount?:number;total:string;start:number;end:number;address:string;shop:string;service:string;master:string;phone:string;lat:number;lon:number};
 export function Countdown({visits,onOpen,onBook}:{visits:Appointment[];onOpen:(visit:Appointment)=>void;onBook:()=>void}){
  const [now,tick]=useState(Date.now);
  useEffect(()=>{
@@ -41,7 +41,7 @@ export function MasterPhoto({item}:{item:Appointment}){
  const [failed,setFailed]=useState(false);
  return src&&!failed?<img className="master-face" src={src} alt={item.master} onError={()=>setFailed(true)}/>:<span className="master-face">KREMEN</span>
 }
-export function Visit({item,back,cancel,done}:{done:(v:Appointment)=>void;item:Appointment;back:()=>void;cancel:()=>void}){
+export function Visit({item,back,cancel,done,balance}:{balance:number;done:(v:Appointment)=>void;item:Appointment;back:()=>void;cancel:()=>void}){
  const confirm=useRef<HTMLDialogElement>(null);
  const date=new Intl.DateTimeFormat('ru',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Moscow'}).format(item.end);
  return <>
@@ -55,7 +55,7 @@ export function Visit({item,back,cancel,done}:{done:(v:Appointment)=>void;item:A
    <h2>{date}</h2><p>{item.address}</p>
    <div className="row"><span>{item.service}</span><b>{item.total}</b></div>
    <p>Демозапись · Время в филиале не забронировано.</p>
-   {item.completed?<p>Визит завершён{item.discount?' · Скидка '+item.discount+' ₽':''}</p>:<FinishVisit item={item} done={done}/>}
+   {item.completed?<p>Визит завершён{item.giftPaid?" · Сертификат −"+item.giftPaid+" ₽":""}{item.discount?' · Скидка '+item.discount+' ₽':''}</p>:<FinishVisit balance={balance} item={item} done={done}/>}
    {!item.completed&&item.end>Date.now()&&<button className="cancel-visit" onClick={()=>confirm.current?.showModal()}>Отменить запись</button>}
   </div>
   <dialog className="notice" ref={confirm}><h2>Отменить запись?</h2><p>{date} · {item.master}</p>

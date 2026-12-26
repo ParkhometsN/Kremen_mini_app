@@ -1,3 +1,4 @@
+import {remaining,premiumGift} from './Demo'
 import {cloud,preview} from './cloud'
 import {invitation} from './Coupons'
 import {Phone} from './Phone';
@@ -38,6 +39,7 @@ export function App(){
  const [area,setArea]=useState('');
  const [visits,saveVisits]=useSaved<Appointment[]>('visits',[]);
  const [gifts,saveGifts]=useSaved<Gift[]>('gifts',[]);
+ const activeGift=gifts.find(premiumGift)
  const [linkedTime]=useState(()=>Number(new URLSearchParams(location.search).get('visit')))
  const [detail,showVisit]=useState<Appointment|undefined>(()=>visits.find(v=>v.end===linkedTime));
  const [status,setStatus]=useState('');
@@ -116,8 +118,8 @@ export function App(){
  useEffect(()=>{
   const tg=window.Telegram?.WebApp;
   if(!tg?.isVersionAtLeast('6.1'))return;
-  if(tg.isVersionAtLeast('6.9'))tg.setHeaderColor?.(page==='home'||page==='appointment'||page==='times'?'#ffffff':'#101010');
-  if(tg.isVersionAtLeast('7.10'))tg.setBottomBarColor?.(page==='branch'?'#161417':'#ffffff');
+  if(tg.isVersionAtLeast('6.9'))tg.setHeaderColor?.(activeGift?"#17191e":page==='home'||page==='appointment'||page==='times'?'#ffffff':'#101010');
+  if(tg.isVersionAtLeast('7.10'))tg.setBottomBarColor?.(activeGift?"#17191e":page==='branch'?'#161417':'#ffffff');
   const back=()=>{
    if(dialog.current?.open){if(panel==='staff')dialog.current.close();else setPanel('staff');return}
    go(page==='times'?'branch':page==='alerts'||page==='history'?'profile':page==='branch'?'shops':page==='services'&&fromBranch?'branch':'home');
@@ -125,7 +127,7 @@ export function App(){
   if(page==='home')tg.BackButton.hide();else tg.BackButton.show();
   tg.BackButton.onClick(back);
   return ()=>tg.BackButton.offClick(back);
- },[page,fromBranch,panel]);
+ },[page,fromBranch,panel,activeGift]);
  const cardRect=useRef<DOMRect|null>(null);
  const gridScroll=useRef(0);
  useLayoutEffect(()=>{
@@ -170,7 +172,7 @@ export function App(){
  function carouselKey(event:KeyboardEvent<HTMLDivElement>){
   if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();scrollBranches(event.key==='ArrowRight'?1:-1);}
  }
- return <div className="app-shell">
+ return <div className={activeGift?"app-shell platinum":"app-shell"}>
   <main className={page==='branch'?'home hero-screen':page==='profile'?'home account-screen':page==='home'||page==='appointment'||page==='times'?'home':'home dark-screen'} ref={content} aria-label="KREMEN">
    {page==='home'&&<>
    <header className="home-header">
@@ -221,8 +223,6 @@ export function App(){
    </section>
 
    </>}
-   {data?.stale&&["branch","services"].includes(page)&&<small>Сохранённый каталог от {new Date(data.updatedAt).toLocaleDateString("ru-RU")}. Цены могут измениться.</small>}
-   {failed&&<button className="retry" onClick={()=>retry(attempt+1)}>Обновить каталог</button>}
    {page==='profile'&&<Profile visits={upcoming} gifts={gifts} show={v=>{showVisit(v);go('appointment')}} go={next=>{setFromBranch(false);go(next)}} avatar={avatar} staff={()=>open('staff')}/>}
    {page==='branch'&&<><BranchHero id={shop.id} cover={cover(shop)} title={shop.title} address={shop.address}>
 
@@ -232,12 +232,13 @@ export function App(){
      <button className="reserve" aria-pressed={hasTime} onClick={book}>{hasTime?msk(slot,{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'Выбрать время'}</button></div>
     <div className="hero-links"><Phone phone={shop.phone}/><a href={'https://yandex.ru/maps/?rtext=~'+shop.coords.join(',')} target="_blank">Маршрут</a><button onClick={()=>document.getElementById('about')?.scrollIntoView({behavior:'smooth'})}>О филиале</button></div>
    </BranchHero><section className="about" id="about"><h2>KREMEN · {shop.title}</h2><p>{shop.address}</p><Phone phone={shop.phone} label={shop.phone}/>
-   <div className="facts"><span>Услуги<b>{shop.services.length}</b></span><span>Мастера<b>{staff.length||'—'}</b></span><span>Стоимость<b>{subtitle}</b></span></div>
+    {data?.stale&&<p className="note">Цены на {new Date(data.updatedAt).toLocaleDateString("ru-RU")}</p>}<div className="facts"><span>Услуги<b>{shop.services.length}</b></span><span>Мастера<b>{staff.length||'—'}</b></span><span>Стоимость<b>{subtitle}</b></span></div>
    <a href={'https://yandex.ru/maps/?rtext=~'+shop.coords.join(',')}>Маршрут до филиала ↗</a>
    <h3>Команда филиала</h3><div>{staff.map((p,i)=><button key={i} onClick={()=>open(p)}><img loading="lazy" src={p.image} alt=""/>{p.name}</button>)}</div>
    <button className="master-action" onClick={()=>{setFromBranch(true);go('services')}}>Услуги и цены</button></section></>}
    {page!=='home'&&page!=='profile'&&page!=='branch'&&<section key={page} className={page==='times'?'page booking':page==='appointment'?'page visit-page':'page'}>
-    {page==='appointment'&&detail&&<><Visit done={v=>{
+    {page==='appointment'&&detail&&<><Visit balance={activeGift?remaining(activeGift):0} done={v=>{
+      if(activeGift&&v.giftPaid)saveGifts(gifts.map(g=>g===activeGift?{...g,balance:Math.max(0,remaining(g)-v.giftPaid!)}:g))
       saveVisits(visits.map(old=>old.start===v.start?v:old));showVisit(v);setStatus('')
      }} key={detail.start} cancel={()=>{
       saveVisits(visits.filter(v=>v.start!==detail.start));showVisit(undefined);go('profile')
@@ -276,7 +277,7 @@ export function App(){
 
     {page==='services'&&<><h1>{category||'Услуги и цены'}</h1><button className="retry" onClick={()=>go('shops')}>{shop.title} · Сменить филиал</button><div className="paper">
     {category&&<button className="retry" onClick={()=>setCategory('')}>Все услуги</button>}
-    <div className="tiers">{levels.map((l,i)=><button key={l} aria-pressed={tier===i} onClick={()=>{setTier(i);if(tier!==i)setPerson(undefined)}}>{l}</button>)}</div>
+     {data?.stale&&<p className="note">Цены на {new Date(data.updatedAt).toLocaleDateString("ru-RU")}</p>}<div className="tiers">{levels.map((l,i)=><button key={l} aria-pressed={tier===i} onClick={()=>{setTier(i);if(tier!==i)setPerson(undefined)}}>{l}</button>)}</div>
     <p className="note">Можно выбрать несколько услуг</p>
     {rows.filter(r=>!category||category===r.category).map(r=>{
      const on=selected.includes(r.name),available=Object.hasOwn(shop.rates,r.name);

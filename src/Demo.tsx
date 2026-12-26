@@ -14,7 +14,9 @@ export function priceFor(shop:Shop,name:string,level:number){
 }
 export const rub=(n:number)=>n.toLocaleString('ru-RU')+' ₽'
 export const msk=(n:number,opts:Intl.DateTimeFormatOptions)=>new Intl.DateTimeFormat('ru-RU',{...opts,timeZone:'Europe/Moscow'}).format(n)
-export type Gift={image:string;value:string;self:boolean;code?:string;received?:boolean}
+export type Gift={balance?:number;image:string;value:string;self:boolean;code?:string;received?:boolean}
+export const remaining=(g:Gift)=>g.self?(g.balance??Number(g.value.replace(/\D/g,''))):0
+export const premiumGift=(g:Gift)=>Number(g.value.replace(/\D/g,''))===20000&&remaining(g)>0
 export function useSaved<T>(key:string,initial:T){
  const id='kremen.demo.'+(window.Telegram?.WebApp?.initDataUnsafe?.user?.id||'browser')+'.'+key
  const [value,set]=useState<T>(()=>{try{return JSON.parse(localStorage.getItem(id)||'null')??initial}catch{return initial}})

@@ -1,3 +1,4 @@
+import {remaining,rub} from './Demo'
 import {Coupons} from './Coupons'
 import {useRef} from 'react';
 import {MasterPhoto} from './Countdown';
@@ -25,7 +26,7 @@ function format(time:number,options:Intl.DateTimeFormatOptions){
  return new Intl.DateTimeFormat('ru-RU',{...options,timeZone:'Europe/Moscow'}).format(time);
 }
 export function Profile({visits,gifts,show,go,avatar,appointment,staff}:{visits:Appointment[];gifts:import("./Demo").Gift[];show:(v:Appointment)=>void;go:(page:Page)=>void;avatar:ReactNode;appointment?:Appointment;staff:()=>void}){
- const info=useRef<HTMLDialogElement>(null),barcode=useRef<HTMLDialogElement>(null),svg=useRef<SVGSVGElement>(null);
+ const [openedGift,setOpenedGift]=useState(0); const info=useRef<HTMLDialogElement>(null),barcode=useRef<HTMLDialogElement>(null),svg=useRef<SVGSVGElement>(null);
  const [now,setNow]=useState(Date.now);
  useEffect(()=>{
   const id=setInterval(()=>setNow(Date.now()),15000);
@@ -49,9 +50,9 @@ export function Profile({visits,gifts,show,go,avatar,appointment,staff}:{visits:
   <div className="account-list">
    <Coupons book={()=>go("services")}/>
    {gifts.map((g,i)=><button className="wallet" key={i} onClick={()=>{
-     JsBarcode(svg.current!,g.code||'DEMO'+String(g.image.split('').reduce((n,c)=>Math.imul(n,31)+c.charCodeAt(0)|0,i)>>>0),{format:'CODE128',displayValue:false,height:100,margin:20})
+     setOpenedGift(i);JsBarcode(svg.current!,g.code||'DEMO'+String(g.image.split('').reduce((n,c)=>Math.imul(n,31)+c.charCodeAt(0)|0,i)>>>0),{format:'CODE128',displayValue:false,height:100,margin:20})
      barcode.current?.showModal()
-   }}><img src={g.image} alt=""/><span>Сертификат · {g.value}<small>Демо · {g.received?'Подарок':g.self?'Себе':'В подарок'}</small></span></button>)}
+   }}><img src={g.image} alt=""/><span>Сертификат · {g.value}{g.balance!=null&&<small>Остаток {rub(remaining(g))}</small>}<small>Демо · {g.received?'Подарок':g.self?'Себе':'В подарок'}</small></span></button>)}
    {visit&&<button onClick={()=>go('appointment')}><Icon name="visit"/>{visit.service}<small>{format(visit.end,{hour:'2-digit',minute:'2-digit'})}</small></button>}
    <button onClick={()=>go('history')}><Icon name="history"/>История посещений<small>›</small></button>
    <button onClick={()=>go('alerts')}><Icon name="bell"/>Уведомления<small>›</small></button>
@@ -62,6 +63,6 @@ export function Profile({visits,gifts,show,go,avatar,appointment,staff}:{visits:
    <button onClick={()=>info.current?.close()}>Закрыть</button>
    <small>Разработано <a href="https://t.me/pparhaty" target="_blank" rel="noreferrer">@pparhaty</a></small>
   </dialog>
-  <dialog className="notice barcode" ref={barcode} aria-label="Штрихкод сертификата" onClick={()=>barcode.current?.close()}><svg ref={svg}/></dialog>
+  <dialog className="notice barcode" ref={barcode} aria-label="Штрихкод сертификата" onClick={()=>barcode.current?.close()}>{gifts[openedGift]&&<img src={gifts[openedGift].image} alt="Сертификат"/>}<svg ref={svg}/></dialog>
  </section>
 }

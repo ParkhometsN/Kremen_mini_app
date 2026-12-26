@@ -13,14 +13,20 @@ const descriptions={
  friend:'Выберите стрижку и примените купон при завершении демовизита. Друг тоже получит 500 ₽ скидки.',
  reward:'Ваш друг воспользовался приглашением. Примените скидку при завершении следующего демовизита.'
 }
-async function request(data:object={}):Promise<Wallet>{
+async function request(data:Record<string,unknown>={}):Promise<Wallet>{
  const initData=window.Telegram?.WebApp?.initData
- if(!import.meta.env.DEV||initData)return cloud<Wallet>('demo',{coupon:true,...data})
- let guest=localStorage.getItem('kremen.demo.guest')
- if(!guest){guest=crypto.randomUUID();localStorage.setItem('kremen.demo.guest',guest)}
- const r=await fetch(import.meta.env.DEV?'/api/local-coupon':'/api/demo-gift',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({coupon:true,initData,guest,...data})})
- if(!r.ok)throw Error()
- return r.json()
+ if(initData)return cloud<Wallet>('demo',{coupon:true,...data})
+ const key='kremen.demo.browser.coupons'
+ const w:Wallet=JSON.parse(localStorage.getItem(key)||'null')||{first:true,friend:false,rewards:0,code:'',redeemed:[]}
+ if('visit' in data){
+  const choice=data.choice,amount=Number(data.amount)
+  const discount=w.first&&choice==='first'?Math.round(amount/5):0
+  w.first=false
+  if(discount)w.redeemed=['first']
+  localStorage.setItem(key,JSON.stringify(w))
+  return {...w,discount}
+ }
+ return w
 }
 export const invitation=new URLSearchParams(location.search).get('invite')
 function useWallet(invite?:string|null){
@@ -55,7 +61,7 @@ export function Coupons({book}:{book:()=>void}){
  if(wallet?.friend)cards.push('friend')
  if(wallet?.rewards)cards.push('reward')
  if(wallet?.first!==false)cards.push('first')
- cards.push('invite')
+ window.Telegram?.WebApp?.initData&&cards.push('invite')
  const activeCount=cards.length
  for(const entry of wallet?.redeemed??[]){
   if(entry==='first'||entry==='friend'||entry==='reward')cards.push(entry)
@@ -106,7 +112,7 @@ export function Coupons({book}:{book:()=>void}){
   <button onClick={()=>dialog.current?.close()}>Закрыть</button>
  </dialog></>
 }
-export function FinishVisit({item,done}:{item:Appointment;done:(v:Appointment)=>void}){
+export function FinishVisit({item,done,balance}:{balance:number;item:Appointment;done:(v:Appointment)=>void}){
  const dialog=useRef<HTMLDialogElement>(null)
  const {wallet,error}=useWallet()
  const [choice,select]=useState('none')
@@ -114,6 +120,7 @@ export function FinishVisit({item,done}:{item:Appointment;done:(v:Appointment)=>
  const [failure,warn]=useState('')
  const amount=Number(item.total.replace(/\D/g,''))
  const choices:[string,string,number][]=[['none','Без купона',0]]
+ if(balance)choices.push(["gift","Premium · остаток "+rub(balance),Math.min(balance,amount)])
  if(wallet?.first)choices.push(['first','Первое посещение · −20%',Math.round(amount/5)])
  if(wallet?.friend&&/стрижк/i.test(item.service))choices.push(['friend','По приглашению · −500 ₽',500])
  if(wallet?.rewards)choices.push(['reward','За визит друга · −500 ₽',500])
@@ -122,9 +129,9 @@ export function FinishVisit({item,done}:{item:Appointment;done:(v:Appointment)=>
  async function finish(){
   lock(true)
   try{
-   const w=await request({visit:item.start,service:item.service,amount,choice:current[0]})
+   const w=await request({visit:item.start,service:item.service,amount,choice:choice==="gift"?"none":current[0]})
    if(w.discount===undefined){warn(w.error||'Купон недоступен');return}
-   done({...item,completed:true,discount:w.discount,total:price(w.discount)})
+   done({...item,completed:true,discount:w.discount,giftPaid:choice==="gift"?current[2]:0,total:price(choice==="gift"?current[2]:w.discount)})
   }catch{warn('Не удалось завершить визит. Попробуйте ещё раз.')}finally{lock(false)}
  }
  return <><button className="master-action" onClick={()=>dialog.current?.showModal()}>Завершить демовизит</button>
