@@ -118,8 +118,8 @@ export function App(){
  useEffect(()=>{
   const tg=window.Telegram?.WebApp;
   if(!tg?.isVersionAtLeast('6.1'))return;
-  if(tg.isVersionAtLeast('6.9'))tg.setHeaderColor?.(activeGift?"#17191e":page==='home'||page==='appointment'||page==='times'?'#ffffff':'#101010');
-  if(tg.isVersionAtLeast('7.10'))tg.setBottomBarColor?.(activeGift?"#17191e":page==='branch'?'#161417':'#ffffff');
+  if(tg.isVersionAtLeast('6.9'))tg.setHeaderColor?.(page==='home'||page==='appointment'||page==='times'?'#ffffff':'#101010');
+  if(tg.isVersionAtLeast('7.10'))tg.setBottomBarColor?.(page==='branch'?'#161417':'#ffffff');
   const back=()=>{
    if(dialog.current?.open){if(panel==='staff')dialog.current.close();else setPanel('staff');return}
    go(page==='times'?'branch':page==='alerts'||page==='history'?'profile':page==='branch'?'shops':page==='services'&&fromBranch?'branch':'home');
@@ -127,7 +127,7 @@ export function App(){
   if(page==='home')tg.BackButton.hide();else tg.BackButton.show();
   tg.BackButton.onClick(back);
   return ()=>tg.BackButton.offClick(back);
- },[page,fromBranch,panel,activeGift]);
+ },[page,fromBranch,panel]);
  const cardRect=useRef<DOMRect|null>(null);
  const gridScroll=useRef(0);
  useLayoutEffect(()=>{
@@ -172,7 +172,7 @@ export function App(){
  function carouselKey(event:KeyboardEvent<HTMLDivElement>){
   if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();scrollBranches(event.key==='ArrowRight'?1:-1);}
  }
- return <div className={activeGift?"app-shell platinum":"app-shell"}>
+ return <div className="app-shell">
   <main className={page==='branch'?'home hero-screen':page==='profile'?'home account-screen':page==='home'||page==='appointment'||page==='times'?'home':'home dark-screen'} ref={content} aria-label="KREMEN">
    {page==='home'&&<>
    <header className="home-header">
@@ -287,7 +287,7 @@ export function App(){
     </div></>}
    </section>}
   </main>
-  {page!=='branch'&&<Navigation page={page} go={next=>{setFromBranch(false);go(next)}}/>}
+  {page!=='branch'&&page!=='times'&&<Navigation page={page} go={next=>{setFromBranch(false);go(next)}}/>}
   <Incoming accept={gift=>{if(!gifts.some(g=>g.code===gift.code))saveGifts([gift,...gifts]);go("profile")}}/>
   <dialog ref={dialog} className="masters" aria-labelledby="sheet-title" onCancel={e=>{if(panel!=='staff'){e.preventDefault();setPanel('staff')}}}>
    {panel==='staff'?<div className="roster">

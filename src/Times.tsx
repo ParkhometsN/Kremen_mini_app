@@ -11,8 +11,7 @@ export function displayTime(value:string){
 export async function availability(id:number,day:string,staff:number,service:number|number[]|undefined,signal:AbortSignal):Promise<string[]>{
  if(hosted){
   const input={id,day,staff,service:service||0}
-  try{return await cloud<string[]>('times',input,signal)}
-  catch{ return cloud<string[]>('times',input,signal) }
+  return cloud<string[]>('times',input,signal)
  }
  return fetch('/api/times/'+id+'/'+day+'/'+staff+'/'+(service||0),{signal}).then(r=>{
   if(!r.ok)throw Error();
