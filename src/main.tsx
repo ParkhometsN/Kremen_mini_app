@@ -18,20 +18,8 @@ if(tg){
 }
 const root=createRoot(document.getElementById('root')!)
 let generation=0
-function Launch(){
- React.useEffect(()=>{
-  const screen=document.getElementById('launch')
-  if(!screen)return
-  const timer=setTimeout(()=>{
-   screen.classList.add('done')
-   setTimeout(()=>screen.remove(),300)
-  },matchMedia('(prefers-reduced-motion: reduce)').matches?0:Math.max(0,800-performance.now()))
-  return ()=>clearTimeout(timer)
- },[])
- return null
-}
 function renderApp(){
- root.render(<React.StrictMode><Launch/><App key={generation}/></React.StrictMode>)
+ root.render(<React.StrictMode><App key={generation}/></React.StrictMode>)
 }
 const userId=tg?.initDataUnsafe?.user?.id
 async function syncReset(){
@@ -49,17 +37,8 @@ async function syncReset(){
   return true
  }catch{return false}
 }
-// Start even when Telegram never returns the reset marker.
-let started=false
-function startOnce(){
- if(!started){started=true;renderApp()}
-}
-const startup=setTimeout(startOnce,900)
-syncReset().then(changed=>{
- clearTimeout(startup)
- if(started&&changed)renderApp()
- else startOnce()
-})
+renderApp()
+syncReset().then(changed=>{if(changed)renderApp()})
 document.addEventListener('visibilitychange',async()=>{
  if(!document.hidden&&await syncReset())renderApp()
 })

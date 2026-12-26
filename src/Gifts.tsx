@@ -16,16 +16,16 @@ export function Gifts({save,homePage}:{homePage:()=>void;save:(g:import('./Demo'
 
  const modal=useRef<HTMLDialogElement>(null);
  const catalog={styles:amounts.map(n=>({id:String(n),src:'/upload/kremen/'+n+'.jpg'}))}
- const [style,pick]=useState(0),[amount,select]=useState("2000"),[step,go]=useState(0);
- const [custom,setCustom]=useState(false),[opened,setOpened]=useState(false);const [self,setSelf]=useState(false),[error,fail]=useState('');
+ const [style,pick]=useState(0),[step,go]=useState(0);
+ const [opened,setOpened]=useState(false);const [self,setSelf]=useState(false),[error,fail]=useState('');
  const [name,setName]=useState(''),[message,setMessage]=useState(''),[link,setLink]=useState('');
- const design=catalog?.styles[style],sum=Number(amount);
+ const design=catalog?.styles[style],sum=amounts[style];
  const valid=Number.isSafeInteger(sum)&&sum>0;
  const home=catalog?.styles.find(d=>d.id==='5322')||catalog?.styles[0];
  function start(){
   if(!catalog||!home)return;
-  setOpened(true);setCustom(false);setName(tag);setLink('');setMessage('');setSelf(true);
-  pick(catalog.styles.indexOf(home));select("2000");change(0);modal.current?.showModal();
+  setOpened(true);setName(tag);setLink('');setMessage('');setSelf(true);
+  pick(catalog.styles.indexOf(home));change(0);modal.current?.showModal();
  }
  function change(n:number){go(n);fail('');modal.current?.scrollTo(0,0)}
  const [busy,wait]=useState(false),[prepared,prepare]=useState<string>()
@@ -59,17 +59,17 @@ export function Gifts({save,homePage}:{homePage:()=>void;save:(g:import('./Demo'
  }
  return <>
   <section className="gift-gallery"><h2>Подарочные сертификаты</h2>
-   <button className="one-gift" onClick={start}><img src={preview(home.src)} alt="Сертификат KREMEN"/><span>Выбрать дизайн ↗</span></button>
+   <button className="one-gift" onClick={start}><img onLoad={()=>{for(const d of catalog.styles.slice(1)){const img=new Image();img.fetchPriority="low";img.src=preview(d.src)}}} src={preview(home.src)} alt="Сертификат KREMEN"/><span>Выбрать дизайн ↗</span></button>
   </section>
-  <dialog onClose={()=>setOpened(false)} ref={modal} className={step===0?'giftbox choosing':'giftbox'} onCancel={e=>{if(step&&step<4){e.preventDefault();change(step-1)}}} aria-label="Электронный сертификат">
+  <dialog onClose={()=>setOpened(false)} ref={modal} className={'giftbox'+(step===0?' choosing':'')+(sum===20000?' premium':'')} onCancel={e=>{if(step&&step<4){e.preventDefault();change(step-1)}}} aria-label="Электронный сертификат">
    <header><button onClick={()=>step&&step<4?change(step-1):modal.current?.close()} aria-label="К предыдущему шагу">‹</button><strong>Электронный сертификат</strong><button aria-label="Закрыть" onClick={()=>modal.current?.close()}>×</button></header>
    <div className="giftsteps">{steps.map((s,i)=><button key={s} disabled={i>=step||step===4} aria-current={i===step?'step':undefined} onClick={()=>change(i)}>{s}</button>)}</div>
    {catalog&&design?<><section>
     {step!==0&&<img className="giftpreview" src={preview(design.src)} alt={'Дизайн '+(style+1)}/>}
     <h2>{['Выберите дизайн','Выберите номинал','Кому отправить?','Проверьте заказ','Подарок готов!'][step]}</h2>
-    {opened&&step===0&&<DesignWheel images={catalog.styles.map(d=>preview(d.src))} index={style} select={i=>{pick(i);select(String(amounts[i]))}}/>}
+    {opened&&step===0&&<DesignWheel images={catalog.styles.map(d=>preview(d.src))} index={style} select={pick}/>}
     {step===1&&<>
-     <div className="amounts">{amounts.map(n=><button key={n} aria-pressed={sum===n} onClick={()=>{setCustom(false);pick(amounts.indexOf(n));select(String(n));fail('')}}>{rub(n)}</button>)}</div>
+     <div className="amounts">{amounts.map(n=><button key={n} aria-pressed={sum===n} onClick={()=>{pick(amounts.indexOf(n));fail('')}}>{rub(n)}</button>)}</div>
 
     </>}
     {step===2&&<>
@@ -82,9 +82,9 @@ export function Gifts({save,homePage}:{homePage:()=>void;save:(g:import('./Demo'
     {step===4&&<><p>{rub(sum)} · Демосертификат</p><p>Выберите чат и подтвердите отправку. Поздравление и подарок доступны каждому, у кого есть ссылка. Ссылка действует 30 дней.</p>
      <button className="retry" onClick={async()=>{try{await navigator.clipboard.writeText(link);fail('Ссылка скопирована')}catch{fail(link)}}}>Скопировать ссылку</button></>}
    </section></>:!error&&<p>Загружаем дизайны…</p>}
-   <footer>{error&&<p role="status">{error}</p>}
+   <footer><output className="gift-value" aria-live="polite">{sum===20000&&<span>PREMIUM</span>}{rub(sum)}</output>{error&&<p role="status">{error}</p>}
     {step>0&&step<4&&<button className="gift-back" disabled={busy} onClick={()=>change(step-1)}>Назад</button>}
-    {catalog&&design&&<button disabled={busy} onClick={next}>{busy?'Готовим подарок…':''}{!busy&&(step===4?'Отправить подарок в Telegram':step===3?'Оплатить · демо':step===2?'Проверить заказ':step===1&&valid?'Далее · '+rub(sum):'Далее')}</button>}
+    {catalog&&design&&<button disabled={busy} onClick={next}>{busy?'Готовим подарок…':''}{!busy&&(step===4?'Отправить подарок в Telegram':step===3?'Оплатить · демо':step===2?'Проверить заказ':'Далее')}</button>}
    </footer>
   </dialog>
  </>

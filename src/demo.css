@@ -18,7 +18,7 @@
 .paper .map-row[aria-pressed=false] b{color:#555;background:#eee}
 .map-row:disabled,.master-action:disabled{opacity:.48}
 .checkout{position:sticky;bottom:var(--nav-space);background:white;padding:8px 0;box-shadow:0 0 22px white}
-.checkout button:first-child{color:#d54a00;padding:10px 0}
+.checkout button:first-child{color:#0073fa;padding:10px 0}
 .calendar header h1{text-transform:capitalize}
 .account .wallet{display:flex;align-items:center;gap:16px;margin:16px 0;font-weight:600}
 .wallet img{width:29%;border-radius:14px}
@@ -30,7 +30,7 @@
 @media(prefers-reduced-motion:no-preference){.one-gift img{animation:gift-drift 7s ease-in-out infinite alternate}.one-gift:after{content:'';position:absolute;inset:0;background:linear-gradient(112deg,transparent 30%,#fff5 50%,transparent 70%);animation:gift-light 5s infinite}}
 .home dialog.giftbox{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;border-radius:0;padding-top:var(--top)}
 .giftbox>section,.giftbox>header,.giftbox>.giftsteps,.giftbox>footer{width:min(100%,650px);margin-inline:auto}
-.giftbox .giftpreview{width:min(100%,34dvh);height:auto;max-height:none;aspect-ratio:1;margin:auto;object-fit:cover;border-radius:22px}
+.giftbox .giftpreview{width:min(100%,clamp(210px,100dvh - 400px,48dvh));height:auto;max-height:none;aspect-ratio:1;margin:auto;object-fit:cover;border-radius:22px}
 .home .home-header .timer{padding-top:21px}
 .home .home-header .demo-label{top:17%;font-size:clamp(10px,3vw,15px)}
 .about .facts{display:grid;grid-template-columns:1fr 1fr 1.5fr;margin:18px 0}
@@ -55,16 +55,16 @@
 .giftbox.choosing footer{background:transparent}
 .giftbox.choosing footer button{border-radius:99px;box-shadow:0 4px 20px #0073fa38}
 .design-wheel{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;mask-image:linear-gradient(transparent,#000 22% 78%,transparent)}
-.design-wheel:before,.design-wheel:after{content:'';display:block;height:34.5%}
-.design-wheel button{display:grid;place-items:center;width:100%;height:31%;scroll-snap-align:center;opacity:.72}
+.design-wheel:before,.design-wheel:after{content:'';display:block;height:19%}
+.design-wheel button{display:grid;place-items:center;width:100%;height:62%;scroll-snap-align:center;opacity:.72}
 .design-wheel button[aria-pressed=true]{opacity:1}
-.design-wheel img{height:100%;max-width:75%;min-height:0;aspect-ratio:1;border-radius:12%;object-fit:contain;pointer-events:none}
+.design-wheel img{height:100%;max-width:79%;min-height:0;aspect-ratio:1;border-radius:4%;object-fit:contain;pointer-events:none}
 .design-wheel button{grid-template-rows:85%;align-content:center;transform-origin:center}
 @media(prefers-reduced-motion:reduce){.design-wheel button img{transform:none!important}}
 .home .row.preference span{flex:0 0 46px;width:46px;height:28px;margin-left:auto}
 .giftbox .amounts:not(.targets){grid-template-columns:repeat(6,minmax(0,1fr))}
 .giftbox .amounts:not(.targets) button{grid-column:span 2}
-.giftbox .amounts:not(.targets) button:nth-child(n+4){grid-column:span 3}
+.giftbox .amounts:not(.targets) button:nth-child(n+4){grid-column:span 2}
 .giftbox footer{display:flex;flex-wrap:wrap;gap:10px}
 .giftbox footer p{width:100%}
 .giftbox footer button{flex:1}
@@ -106,4 +106,4 @@
 .home .home-header .timer-empty{padding-block:0;color:#c5c5c7;text-align:left;font-size:clamp(11px,3vw,14px);line-height:1.25}
 .timer-empty strong{display:block;color:white;font-size:clamp(18px,4.6vw,23px);font-weight:600;letter-spacing:-.04em;margin-top:4px}
 .timer-empty .book-arrow{margin-left:auto;color:#0073fa;font-size:28px;line-height:1}
-.timer-empty .master-face{background:#291507;color:#0073fa}
+.timer-empty .master-face{background:#071b33;color:#0073fa}
