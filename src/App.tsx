@@ -1,65 +1,94 @@
-import {ShopMap} from './ShopMap';
-import {Certificates} from './Certificates';
+import {cloud,preview} from './cloud'
+import {invitation} from './Coupons'
+import {Phone} from './Phone';
+import {Incoming} from './GiftLink';
 import {loadCatalog,cachedCatalog} from './catalogCache';
+import type {Catalog} from './types';
+import {Slots,priceFor,levelOf,levels,regions,useSaved,rub,msk,type Gift} from './Demo';
+import type {Appointment} from './Countdown';
+import {Countdown,Visit} from './Countdown';
+import {Gifts} from "./Gifts";
+import {ShopMap} from './ShopMap';
 import {BranchHero,ChoiceIcon} from './BranchHero';
-import {Times,availability,displayTime} from './Times';
 import './times.css';
 import {Promotions} from './Promotions';
 import {Lookbook} from './Lookbook';
 import {Preferences} from './Preferences';
 import './directory.css';
 import {Profile} from './Profile';
-import {Countdown,Visit,type Appointment} from './Countdown';
 import {Navigation,pin,type Page} from './Navigation';
-import type {Catalog,Staff} from './types';
 import {useMemo,useLayoutEffect,useEffect,useState,useRef, type KeyboardEvent} from 'react';
-
-// Only the brand artwork and pictograms are SVG. All content is native HTML.
-const icon=(name:string)=>`/assets/first-screen/${name}.svg`;
+import shops,{decorate} from './shops';
 function count(n:number,forms:string[]){
  const form=new Intl.PluralRules('ru').select(n);
  return n+' '+forms[form==='one'?0:form==='few'?1:2];
 }
+const groups=[{id:28623175,title:'Комплексы',image:'sets'},{id:12017026,title:'Доп. услуги',image:'extra'}];
+
+type Staff=typeof shops[number]['team'][number];
+const cover=(shop:typeof shops[number])=>shop.image;
 function Photo({src}:{src:string}){
- return <div className="branch-cover">{src&&<img src={src} alt="" onError={e=>e.currentTarget.hidden=true}/>}</div>
+ return <div className="branch-cover">{src&&<img loading="lazy" src={src} alt="" onError={e=>e.currentTarget.hidden=true}/>}</div>
 }
 function Arrow(){return <svg width="18" height="20" viewBox="0 0 18 20" fill="none" aria-hidden="true"><path d="M2 10h13M9 4l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>}
-const groups=[{id:28623175,title:'Комплексы',image:'sets'},{id:12017026,title:'Доп. услуги',image:'extra'}];
-const photos='https://kremen-barbershop.ru/wp-content/uploads/2025/10/';
-const shops=[
- {id:733381,coords:[59.866643,30.387942] as [number,number],rating:5.0,title:'М. Международная',address:'Ул. Турку, 13 к1',image:'dsc08622-22.jpg'},
- {id:222373,coords:[59.871886,30.321622] as [number,number],rating:5.0,title:'М. Парк Победы',address:'Ул. Кузнецовская, 34',image:'image-1-scaled.jpg'},
- {id:1444327,coords:[60.032559,30.200881] as [number,number],rating:5.0,title:'М. Комендантский',address:'Ул. Планерная, 91 к2',image:'fi-scaled.webp'},
-];
-const cover=(item:typeof shops[number])=>item.id===1444327?'https://avatars.mds.yandex.net/get-altay/19843176/2a000001a169040e231b75d9d3c0afb17431/XXL_height':photos+item.image;
 export function App(){
  const [query,setQuery]=useState('');
  const normalize=(text:string)=>text.toLowerCase().replace(/ё/g,'е').replace(/[^а-яa-z0-9]/g,'');
  const [mapView,setMapView]=useState(false);
- const filtered=useMemo(()=>shops.filter(item=>normalize(item.title+item.address).includes(normalize(query))),[query]);
+ const [area,setArea]=useState('');
+ const [visits,saveVisits]=useSaved<Appointment[]>('visits',[]);
+ const [gifts,saveGifts]=useSaved<Gift[]>('gifts',[]);
+ const [linkedTime]=useState(()=>Number(new URLSearchParams(location.search).get('visit')))
+ const [detail,showVisit]=useState<Appointment|undefined>(()=>visits.find(v=>v.end===linkedTime));
+ const [status,setStatus]=useState('');
+ const [now,tick]=useState(Date.now);
+ useEffect(()=>{const id=setInterval(()=>tick(Date.now()),15000);return ()=>clearInterval(id)},[]);
+ const upcoming=visits.filter(v=>!v.completed&&v.end>now).sort((a,b)=>a.end-b.end);
+ const filtered=useMemo(()=>shops.filter(item=>(!area||item.regions.includes(area))&&normalize(item.title+item.address).includes(normalize(query))),[query,area]);
  const carousel=useRef<HTMLDivElement>(null);
  const content=useRef<HTMLDivElement>(null);
  const dialog=useRef<HTMLDialogElement>(null);
- const [shop,selectShop]=useState(shops[0]);
- const [data,setData]=useState<Catalog>();
- const [failed,setFailed]=useState(false);
- const [attempt,retry]=useState(0);
+ const [chosenShop,selectShop]=useState(shops[0]);
+ const [data,setData]=useState<Catalog|undefined>(()=>cachedCatalog(chosenShop.id));
+ const [failed,setFailed]=useState(false),[attempt,retry]=useState(0);
+ useEffect(()=>{
+  let active=true;
+  setFailed(false);
+  loadCatalog(chosenShop.id).then(result=>{if(active)setData(result)}).catch(()=>{if(active)setFailed(true)});
+  return ()=>{active=false}
+ },[chosenShop,attempt]);
+ useEffect(()=>{
+  const timer=setTimeout(()=>shops.filter(s=>s.id!==chosenShop.id).forEach(s=>void loadCatalog(s.id).catch(()=>{})),700)
+  return ()=>clearTimeout(timer)
+ },[chosenShop])
+ const shop=useMemo(()=>decorate(chosenShop,data),[chosenShop,data]);
+ const services=shop.services;
+ const rows=services.map(x=>({name:x.title,category:data?.categories.find(c=>c.id===x.categoryId)?.title||String(x.categoryId)}));
+ const setGroup=(id:number)=>setCategory(data?.categories.find(c=>c.id===id)?.title||String(id));
+  const serviceCount=count(services.length,['услуга','услуги','услуг']);
+ const price=Math.min(...services.map(s=>s.priceMin).filter(p=>p>0));
+ const subtitle=Number.isFinite(price)?'От '+price.toLocaleString('ru')+' ₽':'Услуги и комплексы';
+
  const [panel,setPanel]=useState<'staff'|Staff>('staff');
  const [fromBranch,setFromBranch]=useState(false);
- const [page,setPage]=useState<Page>('home');
- const [service,setService]=useState<number>();
- const [masterId,setMaster]=useState(0);
- const [notice,setNotice]=useState('');
- const [when,setWhen]=useState('');
- const [appointment]=useState<Appointment|undefined>(()=>{
-  if(new URLSearchParams(location.search).get('preview')==='empty')return;
-  const now=Date.now();
-  return {start:now-143*60000,end:now+45*60000,shop:'KREMEN · Международная',address:'Санкт-Петербург, ул. Турку, 13 к1',service:'Стрижка',master:'Людмила',phone:'+79990506555',lat:59.866557,lon:30.38788};
- });
+ const [page,setPage]=useState<Page>(linkedTime?(detail?'appointment':'history'):invitation?'profile':'home');
  const [avatarError,setAvatarError]=useState(false);
- const [group,setGroup]=useState(0);
+ const [slot,pickSlot]=useState(0);
+ const [selected,choose]=useState<string[]>([]);
+ const [person,setPerson]=useState<Staff|null>();
+ const [tier,setTier]=useState(0);
+ const amount=selected.reduce((sum,n)=>sum+Number(priceFor(shop,n,tier).replace(/\s/g,'').match(/\d+/)?.[0]||0),0);
+ const total=(selected.some(n=>/от|до/i.test(priceFor(shop,n,tier)))?'от ':'')+rub(amount);
+ function confirm(a:Appointment){
+  pickSlot(0);saveVisits([a,...visits]);showVisit(a);go('appointment');choose([]);setPerson(undefined);setTier(0)
+  const initData=window.Telegram?.WebApp?.initData;
+  if(!initData){setStatus('Сохранено на этом устройстве. Уведомления доступны при записи из Telegram.');return}
+  setStatus('Отправляем подтверждение…')
+  cloud<{ok:boolean}>('visit',{branch:shop.id,names:selected,master:a.master,time:a.end,tier}).then(r=>setStatus(r.ok?'Подтверждение отправлено в Telegram.':'Запись сохранена. Не удалось отправить сообщение в Telegram.')).catch(()=>setStatus('Нет связи с Telegram. Запись сохранена.'))
+ }
+ const [category,setCategory]=useState('');
  function go(next:Page){
-  if(next!=='services')setGroup(0);
+  setCategory('');if(next!=='shops')setArea('');
   if(next!=='branch'&&next!=='shops')setQuery('');
   setPage(next);
   content.current?.scrollTo(0,0);
@@ -81,10 +110,8 @@ export function App(){
  },[page]);
  function visit(item:typeof shop,source:HTMLElement){
   origin.current=source.getBoundingClientRect();
-  if(item.id!==shop.id){
-   setData(cachedCatalog(item.id));setFailed(false);selectShop(item);setService(undefined);setWhen("");setMaster(0);setNotice("");
-  }
-  go('branch');
+   if(shop.id!==item.id){pickSlot(0);setPerson(undefined);setTier(0);choose(selected.filter(n=>Object.hasOwn(item.rates,n)))}
+   setData(cachedCatalog(item.id));selectShop(item);go('branch')
  }
  useEffect(()=>{
   const tg=window.Telegram?.WebApp;
@@ -99,23 +126,6 @@ export function App(){
   tg.BackButton.onClick(back);
   return ()=>tg.BackButton.offClick(back);
  },[page,fromBranch,panel]);
- useEffect(()=>{
-  let current=true;
-  setFailed(false);
-  const cached=cachedCatalog(shop.id);
-  if(cached)setData(cached);
-  loadCatalog(shop.id).then(result=>{
-   if(current)setData(result);
-  }).catch(()=>{if(current)setFailed(true)});
-  return ()=>{current=false};
- },[attempt,shop]);
- useEffect(()=>{
-  if(!data)return;
-  const timer=setTimeout(()=>{
-   for(const item of shops)if(item.id!==data.branch.id)void loadCatalog(item.id).catch(()=>{});
-  },400);
-  return ()=>clearTimeout(timer);
- },[data]);
  const cardRect=useRef<DOMRect|null>(null);
  const gridScroll=useRef(0);
  useLayoutEffect(()=>{
@@ -134,38 +144,21 @@ export function App(){
   dialog.current?.showModal();
   dialog.current?.scrollTo(0,0);
  }
- const branch=data?.branch;
- const staff=data?.staff??[];
- const services=data?.services??[];
- const serviceCount=count(services.length,['услуга','услуги','услуг']);
- const price=Math.min(...services.map(s=>s.priceMin).filter(p=>p>0));
- const subtitle=Number.isFinite(price)?'От '+price.toLocaleString('ru')+' ₽':'Услуги и комплексы';
  const user=window.Telegram?.WebApp?.initDataUnsafe?.user;
- const initials=user?`${user.first_name[0]||''}${user.last_name?.[0]||''}`:'К';
- const nickname=user?.username?'@'+user.username:user?.first_name;
+ const initials=user?`${user.first_name?.[0]||''}${user.last_name?.[0]||''}`:'Б';
+ const fullName=user?[user.first_name,user.last_name].filter(Boolean).join(' '):'Профиль';
  const avatar=<span className="user-avatar">{user?.photo_url&&!avatarError?<img src={user.photo_url} alt="" onError={()=>setAvatarError(true)}/>:initials}</span>;
- const identity=<span className="identity"><span>{nickname}</span>{avatar}</span>;
- const master=staff.find(p=>p.id===masterId);
- const chosen=services.find(s=>s.id===service);
- function pickMaster(id:number){
-  setMaster(id);
-  dialog.current?.close();
-  if(page==='profile')go('branch');
+ const identity=<span className="identity"><span>{fullName}</span>{avatar}</span>;
+
+ const hasTime=slot>Date.now();
+ const staff=shop.team.filter(p=>!/администратор/i.test(p.role));
+ function pickMaster(p?:Staff){
+  setPerson(p??null);setTier(levelOf(p?.role||''));dialog.current?.close();
+  if(page==='profile')go('branch')
  }
- useEffect(()=>{
-  if(!when)return;
-  const controller=new AbortController();
-  setNotice('Проверяем время…');
-  availability(shop.id,when.slice(0,10),masterId,service,controller.signal).then(slots=>{
-   if(controller.signal.aborted)return;
-   if(!slots.includes(when.slice(11))){
-    setWhen('');
-    setNotice('Это время недоступно. Выберите другое.');
-   }else setNotice('Время выбрано. Запись ещё не создана.');
-  }).catch(()=>{if(!controller.signal.aborted)setNotice('Не удалось проверить доступность времени.')});
-  return ()=>controller.abort();
- },[shop.id,when,masterId,service]);
- const loading=failed?<button className="retry" onClick={()=>retry(attempt+1)}>Повторить загрузку</button>:<p>Загрузка…</p>;
+ function book(){
+  go('times')
+ }
  function scrollBranches(direction=1){
   const el=carousel.current;if(!el)return;
   const card=el.querySelector('article');if(!card)return;
@@ -182,12 +175,10 @@ export function App(){
    {page==='home'&&<>
    <header className="home-header">
     <div className="identity-row">
-     <h1 className="brand"><img src={icon('wordmark')} alt="KREMEN" width="142" height="25"/></h1>
+     <h1 className="brand"><img src={'/assets/first-screen/wordmark.svg'} alt="KREMEN" width="142" height="25"/></h1>
      <button aria-label="Открыть профиль" onClick={()=>go('profile')}>{identity}</button>
     </div>
-    {appointment&&<Countdown appointment={appointment} onOpen={()=>go("appointment")}/>}
-   {data?.stale&&<small>Сохранённый каталог от {new Date(data.updatedAt).toLocaleDateString("ru-RU")}. Цены могут измениться.</small>}
-   {failed&&<button className="retry" onClick={()=>retry(attempt+1)}>Не удалось загрузить каталог. Повторить</button>}
+    <Countdown visits={upcoming} onOpen={visit=>{showVisit(visit);go('appointment')}} onBook={()=>{setArea('');setQuery('');setMapView(false);go('shops')}}/>
    </header>
    <section className="branch-section" aria-labelledby="branches-title">
     <div className="section-heading branch-heading">
@@ -206,7 +197,8 @@ export function App(){
    </section>
    <Promotions/>
    <Lookbook/>
-   <Certificates/>
+
+   <Gifts homePage={()=>go("home")} save={g=>{saveGifts([g,...gifts]);go('profile')}}/>
    <section className="services-section" aria-labelledby="services-title">
     <div className="section-heading services-heading">
 
@@ -220,46 +212,52 @@ export function App(){
     <div className="service-pair">
      {groups.map(({id,title,image})=>{
       const min=Math.min(...services.filter(s=>s.categoryId===id&&s.priceMin>0).map(s=>s.priceMin));
-      return <button className="media-card" key={id} disabled={!data} onClick={()=>{setGroup(id);setFromBranch(false);go('services')}}>
+      return <button className="media-card" key={id} disabled={!data} onClick={()=>{setFromBranch(false);go('services');setGroup(id)}}>
        <img alt="" loading="lazy" src={'/assets/services/'+image+'.jpg'}/>
        <span className="section-copy"><strong>{title}</strong>{Number.isFinite(min)&&<small>От {min.toLocaleString('ru')} ₽</small>}</span>
       </button>
      })}
     </div>
    </section>
+
    </>}
-   {page==='profile'&&<Profile go={next=>{setFromBranch(false);go(next)}} avatar={avatar} staff={()=>data?open('staff'):go('branch')}/>}
-   {page==='branch'&&<BranchHero id={shop.id} cover={cover(shop)} title={shop.title.slice(3)} address={shop.address}>
-    {!branch?<div className="pending-branch">{loading}</div>:<>
-     <p>{branch.schedule}</p>
-     <div className="hero-actions">
-      <button aria-pressed={!!master} onClick={()=>open('staff')}><ChoiceIcon type="master"/>{master?.name||'Выбрать мастера'}</button>
-      <button aria-pressed={!!when} onClick={()=>go('times')}><ChoiceIcon type="clock"/>{when?displayTime(when):'Выбрать время'}</button>
-      <button aria-pressed={!!chosen} onClick={()=>{setFromBranch(true);go('services')}}><ChoiceIcon type="cut"/>{chosen?.title||'Выбрать услугу'}</button>
-     </div>
-     {notice&&<p role="status">{notice}</p>}
-     <div className="hero-links"><a href={'tel:'+branch.phone.replace(/[^+0-9]/g,'')}>Позвонить</a>
-      <a href={`https://yandex.ru/maps/?pt=${branch.longitude},${branch.latitude}&z=17`} target="_blank" rel="noreferrer">Яндекс Карты ↗</a></div>
-    </>}
-    <button className="all-shops" onClick={()=>go('shops')}>Все барбершопы</button>
-   </BranchHero>}
-   {page!=='home'&&page!=='profile'&&page!=='branch'&&<section key={page} className={page==='times'?'page booking':'page'}>
-    {page==='appointment'&&appointment&&<Visit item={appointment} back={()=>go('home')}/>}
+   {data?.stale&&["branch","services"].includes(page)&&<small>Сохранённый каталог от {new Date(data.updatedAt).toLocaleDateString("ru-RU")}. Цены могут измениться.</small>}
+   {failed&&<button className="retry" onClick={()=>retry(attempt+1)}>Обновить каталог</button>}
+   {page==='profile'&&<Profile visits={upcoming} gifts={gifts} show={v=>{showVisit(v);go('appointment')}} go={next=>{setFromBranch(false);go(next)}} avatar={avatar} staff={()=>open('staff')}/>}
+   {page==='branch'&&<><BranchHero id={shop.id} cover={cover(shop)} title={shop.title} address={shop.address}>
+
+    <button className="return" onClick={()=>go('shops')} aria-label="Все филиалы">‹</button>
+    {!data&&<button className="retry" onClick={()=>retry(attempt+1)}>{failed?"Повторить загрузку":"Загрузка…"}</button>}<div className="hero-actions"><button aria-pressed={person!==undefined} onClick={()=>open('staff')}>{person===null?'Любой мастер':person?.name||'Мастера'}</button>
+     <button aria-pressed={selected.length>0} onClick={()=>{setFromBranch(true);go('services')}}>{selected.length?total:'Услуги и цены'}</button>
+     <button className="reserve" aria-pressed={hasTime} onClick={book}>{hasTime?msk(slot,{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'Выбрать время'}</button></div>
+    <div className="hero-links"><Phone phone={shop.phone}/><a href={'https://yandex.ru/maps/?rtext=~'+shop.coords.join(',')} target="_blank">Маршрут</a><button onClick={()=>document.getElementById('about')?.scrollIntoView({behavior:'smooth'})}>О филиале</button></div>
+   </BranchHero><section className="about" id="about"><h2>KREMEN · {shop.title}</h2><p>{shop.address}</p><Phone phone={shop.phone} label={shop.phone}/>
+   <div className="facts"><span>Услуги<b>{shop.services.length}</b></span><span>Мастера<b>{staff.length||'—'}</b></span><span>Стоимость<b>{subtitle}</b></span></div>
+   <a href={'https://yandex.ru/maps/?rtext=~'+shop.coords.join(',')}>Маршрут до филиала ↗</a>
+   <h3>Команда филиала</h3><div>{staff.map((p,i)=><button key={i} onClick={()=>open(p)}><img loading="lazy" src={p.image} alt=""/>{p.name}</button>)}</div>
+   <button className="master-action" onClick={()=>{setFromBranch(true);go('services')}}>Услуги и цены</button></section></>}
+   {page!=='home'&&page!=='profile'&&page!=='branch'&&<section key={page} className={page==='times'?'page booking':page==='appointment'?'page visit-page':'page'}>
+    {page==='appointment'&&detail&&<><Visit done={v=>{
+      saveVisits(visits.map(old=>old.start===v.start?v:old));showVisit(v);setStatus('')
+     }} key={detail.start} cancel={()=>{
+      saveVisits(visits.filter(v=>v.start!==detail.start));showVisit(undefined);go('profile')
+     }} item={detail} back={()=>go('home')}/>{!detail.completed&&<p role="status">{status}</p>}</>}
+    {page==='times'&&<Slots slot={slot} pick={pickSlot} services={()=>{setFromBranch(true);go('services')}} shop={shop} names={selected} occupied={visits.filter(v=>!v.completed)} master={person?.name||'Любой мастер'} total={total} open={()=>open('staff')} back={()=>go('branch')} confirm={confirm}/>}
     {page==='shops'&&<>
      <header className="directory-header">
       <div className="directory-title"><h1>Барбершопы</h1>
        <div className="view-switch">{['Список','Карта'].map((title,i)=><button key={title} aria-label={title} aria-pressed={mapView===!!i} onClick={()=>setMapView(!!i)}>
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round"><path d={i?'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17':'M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5'}/></svg>
        </button>)}</div></div>
-      <label className="searchbox">
+      {area&&<button className="retry" onClick={()=>setArea('')}>{regions[area as keyof typeof regions]} ×</button>}<label className="searchbox">
        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
        <input type="search" aria-label="Поиск филиала" placeholder="Метро или адрес" value={query} onChange={e=>setQuery(e.target.value)}/>
       </label>
      </header>
-     {mapView&&filtered.length>0?<ShopMap items={filtered} choose={visit}/>:<div className="directory">
-      {filtered.map(item=><button className="shop-poster" style={{backgroundImage:`url("${cover(item)}"),url("${photos+item.image}")`}} key={item.id} onClick={e=>visit(item,e.currentTarget)}>
+     {mapView&&filtered.length>0?<ShopMap items={filtered}/>:<div className="directory">
+      {filtered.map(item=><button className="shop-poster" style={{backgroundImage:`url("${cover(item)}")`}} key={item.id} onClick={e=>visit(item,e.currentTarget)}>
 
-       <span className="poster-title">{item.title.slice(3)}<small>★ {item.rating.toFixed(1).replace('.',',')} · Яндекс Карты</small></span>
+       <span className="poster-title">{item.title}<small>KREMEN</small></span>
        <span className="poster-bottom">
         <span className="poster-address"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" fillRule="evenodd" aria-hidden="true"><path d={pin}/></svg>{item.address}</span>
         <span className="more">＋ Подробнее</span>
@@ -270,30 +268,31 @@ export function App(){
     </>}
     {page==='history'&&<>
      <button className="retry" onClick={()=>go('profile')}>‹ Аккаунт</button><h1>История посещений</h1>
-     <div className="paper"><h2>Нет данных о визитах</h2><p>Здесь появятся завершённые визиты после подключения истории YCLIENTS.</p>
-     <button className="retry" onClick={()=>go('shops')}>Посмотреть филиалы →</button></div>
-    </>}
+     <div className="paper">{visits.length?visits.map(v=><button className="map-row" key={v.start} onClick={()=>{showVisit(v);go('appointment')}}>{v.shop} · {msk(v.end,{dateStyle:'short',timeStyle:'short'})}</button>):'Записей пока нет'}</div></>}
     {page==='alerts'&&<>
      <button className="retry" onClick={()=>go('profile')}>‹ Аккаунт</button><h1>Уведомления</h1>
      <div className="paper"><Preferences/></div>
     </>}
-    {page==='times'&&<Times id={shop.id} staff={masterId} service={service} subtitle={[master?.name||'Любой мастер',chosen?.title].filter(Boolean).join(' · ')} value={when} back={()=>go('branch')} choose={time=>{setWhen(time);go('branch')}}/>}
-    {page==='services'&&<>
-     <h1>{groups.find(g=>g.id===group)?.title||'Услуги и комплексы'}</h1>
-     <button className="retry" onClick={()=>go(fromBranch?'branch':'shops')}>‹ {shop.title}</button>
-     <div className="paper">{!data?loading:services.filter(s=>!group||s.categoryId===group).map(s=><button className="row" key={s.id} onClick={()=>{setService(s.id);go('branch')}}>
-      {s.image&&<Photo src={s.image}/>}<span>{s.title}</span>
-      <b>{s.priceMin?(s.priceMax>s.priceMin?'от ':'')+s.priceMin.toLocaleString('ru')+' ₽':'По запросу'}</b>
-     </button>)}</div>
-    </>}
+
+    {page==='services'&&<><h1>{category||'Услуги и цены'}</h1><button className="retry" onClick={()=>go('shops')}>{shop.title} · Сменить филиал</button><div className="paper">
+    {category&&<button className="retry" onClick={()=>setCategory('')}>Все услуги</button>}
+    <div className="tiers">{levels.map((l,i)=><button key={l} aria-pressed={tier===i} onClick={()=>{setTier(i);if(tier!==i)setPerson(undefined)}}>{l}</button>)}</div>
+    <p className="note">Можно выбрать несколько услуг</p>
+    {rows.filter(r=>!category||category===r.category).map(r=>{
+     const on=selected.includes(r.name),available=Object.hasOwn(shop.rates,r.name);
+     return <button key={r.name} disabled={!available} className="map-row" aria-pressed={on} onClick={()=>choose(on?selected.filter(n=>n!==r.name):[...selected,r.name])}><b>{on?'✓':'+'}</b><span>{r.name}<small>{available?priceFor(shop,r.name,tier)+' ₽':'Нет в прайсе филиала'}</small></span></button>
+    })}
+    <div className="checkout"><button onClick={()=>open('staff')}>{person?.name||'Выбрать мастера'} ›</button><button className="master-action" disabled={!selected.length} onClick={book}>{selected.length?(slot>Date.now()?'К записи · ':'Выбрать время · ')+total:'Выберите услуги'}</button></div>
+    </div></>}
    </section>}
   </main>
   {page!=='branch'&&<Navigation page={page} go={next=>{setFromBranch(false);go(next)}}/>}
+  <Incoming accept={gift=>{if(!gifts.some(g=>g.code===gift.code))saveGifts([gift,...gifts]);go("profile")}}/>
   <dialog ref={dialog} className="masters" aria-labelledby="sheet-title" onCancel={e=>{if(panel!=='staff'){e.preventDefault();setPanel('staff')}}}>
    {panel==='staff'?<div className="roster">
-    <header><h2 id="sheet-title">Мастера <span>«{shop.title.slice(3)}»</span></h2><button aria-label="Закрыть" onClick={()=>dialog.current?.close()}>×</button></header>
-    <button className="master-action" aria-pressed={!masterId} onClick={()=>pickMaster(0)}>Любой мастер</button>
-    <div className="master-grid">{staff.map(person=><button key={person.id} aria-pressed={masterId===person.id} onClick={e=>{
+    <header><h2 id="sheet-title">Мастера <span>«{shop.title}»</span></h2><button aria-label="Закрыть" onClick={()=>dialog.current?.close()}>×</button></header>
+    <button className="master-action" aria-pressed={!person} onClick={()=>pickMaster()}>Любой мастер</button>
+    <div className="master-grid">{staff.map((person,i)=><button key={i} onClick={e=>{
      gridScroll.current=dialog.current?.scrollTop||0;
      cardRect.current=e.currentTarget.getBoundingClientRect();open(person)
     }}>
@@ -306,11 +305,10 @@ export function App(){
     <button className="artist-back" aria-label="Все мастера" onClick={()=>setPanel('staff')}>‹</button>
     <div className="artist-info"><h2 id="sheet-title">{panel.name}</h2><p>{panel.role}</p>
      <div>{shop.title} · {shop.address}</div>
-     {panel.rating!=null&&panel.rating>0&&<p>★ {panel.rating} · Отзывов {panel.reviews}</p>}
-     {panel.description&&<><h3>О мастере</h3><p>{panel.description}</p></>}
     </div>
-    <footer><button className="master-action" onClick={()=>pickMaster(panel.id)}>Выбрать мастера</button></footer>
+    <footer><button className="master-action" onClick={()=>pickMaster(panel)}>Выбрать мастера</button></footer>
    </article>}
   </dialog>
  </div>;
 }
+

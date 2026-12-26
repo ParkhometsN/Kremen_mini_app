@@ -8,7 +8,7 @@ function fmt(day:string,format:Intl.DateTimeFormatOptions){
 export function displayTime(value:string){
  return fmt(value.slice(0,10),{day:'numeric',month:'long'})+' · '+value.slice(11);
 }
-export async function availability(id:number,day:string,staff:number,service:number|undefined,signal:AbortSignal):Promise<string[]>{
+export async function availability(id:number,day:string,staff:number,service:number|number[]|undefined,signal:AbortSignal):Promise<string[]>{
  if(hosted){
   const input={id,day,staff,service:service||0}
   try{return await cloud<string[]>('times',input,signal)}

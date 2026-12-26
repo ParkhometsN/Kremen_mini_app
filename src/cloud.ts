@@ -8,4 +8,5 @@ export function cloud<T>(name:string,data:object,signal?:AbortSignal){
   app.Serverless.call(name,data,(err,value)=>{signal?.removeEventListener('abort',abort);if(err)reject(err);else resolve(value)})
  })
 }
+export const preview=(path:string)=>'/assets/certificates/kremen/'+path.split('/').pop()
 export const hosted=location.hostname==='app8811346423.tgcloud.ai'

@@ -1,10 +1,9 @@
-import { table, integer, text } from 'sdk/db';
-
-// Your database tables go here as named exports. Deploying this file registers the
-// schema; applying the changes (a migration) updates the database.
-
-// Uncomment to define your first table:
-// export const users = table('users', {
-//   id:   integer('id').primaryKey({ autoIncrement: true }),
-//   name: text('name').notNull(),
-// });
+import {table,text,integer} from 'sdk/db'
+export const wallets=table('wallets',{
+ uid:integer('uid').primaryKey(), code:text('code').unique().notNull(),
+ ref:text('ref'), used:integer('used').notNull(), version:integer('version').notNull(),
+ history:text('history').notNull()
+})
+export const gifts=table('gifts',{
+ id:text('id').primaryKey(), owner:integer('owner').notNull(), payload:text('payload').notNull(), expires:integer('expires').notNull()
+})

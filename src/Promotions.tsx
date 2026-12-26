@@ -30,7 +30,7 @@ export function Promotions(){
   }}>
    {offers.map(({badge,title},i)=><button className="offer" key={title} aria-expanded={expanded===i} onClick={()=>expand(expanded===i?undefined:i)}>
     <strong>{badge}</strong><span>{title}<small>{expanded===i?'Скрыть условия':'Условия акции'}</small></span>
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 10h14"/>{expanded!==i&&<path d="M10 3v14"/>}</svg>
    </button>)}
   </div>
   {expanded!==undefined&&<p>{offers[expanded].terms}</p>}

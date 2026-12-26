@@ -19,8 +19,8 @@
 .hero-actions button{background:#ffffff14;border-radius:40px;min-height:46px;font-size:clamp(13px,3.55vw,16px);font-weight:500;letter-spacing:-.35px;padding:10px;display:flex;align-items:center;justify-content:center;gap:7px}
 .hero-actions button:last-child{grid-column:span 2}
 .hero-actions button[aria-pressed=true]{background:#0073fa}
-.hero-links{display:flex;justify-content:center;gap:22px;margin:17px 0 8px}
-.hero-links a{color:#c4c2c6;font-size:13px;padding:6px}
+.hero-links{display:grid;grid-template-columns:repeat(3,1fr);max-width:350px;margin:10px auto 8px}
+.hero-links :is(a,button){display:flex;align-items:center;justify-content:center;color:#c4c2c6;font-size:13px;line-height:18px;min-height:44px;padding:0;white-space:nowrap}
 .hero-details .all-shops{font-size:16px;text-decoration:underline;text-underline-offset:3px;min-height:38px}
 @media(prefers-reduced-motion:no-preference){
  .hero-images img{transition:opacity .24s}
