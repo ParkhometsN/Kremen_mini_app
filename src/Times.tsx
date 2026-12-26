@@ -9,11 +9,12 @@ export function displayTime(value:string){
  return fmt(value.slice(0,10),{day:'numeric',month:'long'})+' · '+value.slice(11);
 }
 export async function availability(id:number,day:string,staff:number,service:number|number[]|undefined,signal:AbortSignal):Promise<string[]>{
- if(hosted){
+ const origin=import.meta.env.VITE_SCHEDULE_ORIGIN || ''
+ if(hosted&&!origin){
   const input={id,day,staff,service:service||0}
   return cloud<string[]>('times',input,signal)
  }
- return fetch('/api/times/'+id+'/'+day+'/'+staff+'/'+(service||0),{signal}).then(r=>{
+ return fetch(origin+'/api/times/'+id+'/'+day+'/'+staff+'/'+(service||0),{signal,cache:'no-store'}).then(r=>{
   if(!r.ok)throw Error();
   return r.json();
  });

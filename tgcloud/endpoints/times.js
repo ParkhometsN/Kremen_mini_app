@@ -10,6 +10,6 @@ export default async function({id,day,staff,service}){
  if(hit)return hit
  const slots=await read('book_times/'+id+'/'+staff+'/'+day+(ids.length?'?'+ids.map(id=>'service_ids%5B%5D='+id).join('&'):''))
  const times=[...new Set(slots.map(x=>x.time).filter(t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t)&&Date.parse(day+'T'+t+':00+03:00')>Date.now()))].sort()
- await cache.set(key,times,{ttl:45})
+ await cache.set(key,times,{ttl:5})
  return times
 }

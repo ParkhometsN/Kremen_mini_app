@@ -59,7 +59,7 @@ export function Gifts({save,homePage}:{homePage:()=>void;save:(g:import('./Demo'
   <section className="gift-gallery"><h2>Подарочные сертификаты</h2>
    <button className="one-gift" onClick={start}><img onLoad={()=>{for(const d of catalog.styles.slice(1)){const img=new Image();img.fetchPriority="low";img.src=preview(d.src)}}} src={preview(home.src)} alt="Сертификат KREMEN"/><span>Выбрать дизайн ↗</span></button>
   </section>
-  <dialog onClose={()=>setOpened(false)} ref={modal} className={'giftbox'+(step===0?' choosing':'')+(sum===20000?' premium':'')} onCancel={e=>{if(step&&step<3){e.preventDefault();change(step-1)}}} aria-label="Электронный сертификат">
+  <dialog onClose={()=>setOpened(false)} ref={modal} className={'giftbox'+(step===0?' choosing':'')} onCancel={e=>{if(step&&step<3){e.preventDefault();change(step-1)}}} aria-label="Электронный сертификат">
    <header><button onClick={()=>step&&step<3?change(step-1):modal.current?.close()} aria-label="К предыдущему шагу">‹</button><strong>Электронный сертификат</strong><button aria-label="Закрыть" onClick={()=>modal.current?.close()}>×</button></header>
    <div className="giftsteps">{steps.map((s,i)=><button key={s} disabled={i>=step||step===3} aria-current={i===step?'step':undefined} onClick={()=>change(i)}>{s}</button>)}</div>
    {catalog&&design?<><section>
@@ -76,7 +76,7 @@ export function Gifts({save,homePage}:{homePage:()=>void;save:(g:import('./Demo'
     {step===3&&<><p>{rub(sum)} · Демосертификат</p><p>Выберите чат и подтвердите отправку. Поздравление и подарок доступны каждому, у кого есть ссылка. Ссылка действует 30 дней.</p>
      <button className="retry" onClick={async()=>{try{await navigator.clipboard.writeText(link);fail('Ссылка скопирована')}catch{fail(link)}}}>Скопировать ссылку</button></>}
    </section></>:!error&&<p>Загружаем дизайны…</p>}
-   <footer><output className="gift-value" aria-live="polite">{sum===20000&&<span>PREMIUM</span>}{rub(sum)}</output>{error&&<p role="status">{error}</p>}
+   <footer><output className="gift-value" aria-live="polite">{rub(sum)}</output>{error&&<p role="status">{error}</p>}
     {step>0&&step<3&&<button className="gift-back" disabled={busy} onClick={()=>change(step-1)}>Назад</button>}
     {catalog&&design&&<button disabled={busy} onClick={next}>{busy?'Готовим подарок…':''}{!busy&&(step===3?'Отправить подарок в Telegram':step===2?'Оплатить · демо':step===1?'Проверить заказ':'Далее')}</button>}
    </footer>

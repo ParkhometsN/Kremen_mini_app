@@ -19,15 +19,17 @@ const server=http.createServer(async(req,res)=>{
  if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405,{'Allow':'GET, HEAD'});return res.end();}
  try{
  const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
- const times=pathname.match(/^\/api\/times\/(733381|222373|1444327)\/(\d{4}-\d{2}-\d{2})\/(\d{1,10})\/(\d{1,10})$/);
+ const times=pathname.match(/^\/api\/times\/(733381|222373|1444327)\/(\d{4}-\d{2}-\d{2})\/(\d{1,10})\/(\d{1,10}(?:,\d{1,10}){0,39})$/);
  if(times){
+  res.setHeader('Access-Control-Allow-Origin','https://app8811346423.tgcloud.ai');
   const [,company,date,staff,service]=times;
+  const ids=service==='0'?[]:service.split(',');
   const delta=Date.parse(date)-Date.parse(new Date(Date.now()+10800000).toISOString().slice(0,10));
   if(!Number.isFinite(delta)||delta<0||delta>=56*86400000){res.writeHead(400);return res.end()}
   const data=await catalog(company);
-  if((staff!=='0'&&!data.staff.some(s=>s.id===Number(staff)))||(service!=='0'&&!data.services.some(s=>s.id===Number(service)))){res.writeHead(400);return res.end()}
+  if((staff!=='0'&&!data.staff.some(s=>s.id===Number(staff)))||ids.some(id=>!data.services.some(s=>s.id===Number(id)))){res.writeHead(400);return res.end()}
   const url=new URL(`https://api.yclients.com/api/v1/book_times/${company}/${staff}/${date}`);
-  if(service!=='0')url.searchParams.set('service_ids[]',service);
+  for(const id of ids)url.searchParams.append('service_ids[]',id);
   const response=await fetch(url,{headers:{Authorization:'Bearer '+process.env.YCLIENTS_PARTNER_TOKEN,Accept:'application/vnd.api.v2+json'},signal:AbortSignal.timeout(10000)});
   if(!response.ok)throw Error();
   const result=await response.json();
