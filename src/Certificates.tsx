@@ -1,10 +1,11 @@
+import {giftImage} from './cloud'
 import {useRef,useState} from 'react';
 import './certificates.css';
 
 const values=[2000,3000,5000,10000,15000,20000];
 function Certificate({amount,buy}:{amount:number;buy:()=>void}){
  return <button onClick={buy} aria-haspopup="dialog" className="certificate" aria-label={'Сертификат на '+amount.toLocaleString('ru-RU')+' рублей'}>
-  <img src={'/assets/certificates/kremen/'+amount+'.jpg'} alt={'Подарочный сертификат KREMEN на '+amount.toLocaleString('ru-RU')+' рублей'} loading="lazy" decoding="async" width="1200" height="1200"/>
+  <img src={giftImage('/assets/certificates/kremen/'+amount+'.jpg')} alt={'Подарочный сертификат KREMEN на '+amount.toLocaleString('ru-RU')+' рублей'} loading="lazy" decoding="async" width="1200" height="1200"/>
  </button>
 }
 export function Certificates(){
