@@ -10,10 +10,10 @@ export function normalizeCatalog(company, staff, book) {
     categories:(book.category||[]).filter(c=>services.some(s=>s.categoryId===c.id)).map(c=>({id:c.id,title:text(c.title)}))
   };
 }
-import {fetch,kv,cache} from 'sdk'
+import {kv,cache} from 'sdk'
+import {yclients} from './edge.js'
 export async function read(path){
- const token=await kv.get('yclients')
- const res=await fetch('https://api.yclients.com/api/v1/'+path,{headers:{Authorization:'Bearer '+token,Accept:'application/vnd.api.v2+json'}})
+ const res=await yclients(path)
  if(!res.ok)throw Error('YCLIENTS '+res.status)
  const body=await res.json()
  if(!body.success)throw Error('YCLIENTS error')

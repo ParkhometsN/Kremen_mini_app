@@ -1,13 +1,9 @@
-import {fetch,kv} from 'sdk'
+import {kv} from 'sdk'
+import {yclients} from '../lib/edge.js'
 import {session} from '../lib/session.js'
 export default async function(input,ctx){
  async function request(path,body){
-  const partner=await kv.get('yclients')
-  if(!partner)throw Error('configuration')
-  const res=await fetch('https://partner-api.yclients.ru/api/v1/'+path,{
-   method:'POST',headers:{Authorization:'Bearer '+partner,Accept:'application/vnd.yclients.v2+json','Content-Type':'application/json'},
-   body:JSON.stringify(body)
-  })
+  const res=await yclients(path,body)
   if(res.status===429)throw Error('limit')
   if(!res.ok&&path==='user/auth'&&[400,401,422].includes(res.status))throw Error('code')
   if(!res.ok)throw Error('connection')

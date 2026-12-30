@@ -1,0 +1,51 @@
+{
+ admin off
+ persist_config off
+ servers {
+  timeouts {
+   read_header 5s
+   read_body 8s
+   idle 30s
+  }
+  max_header_size 16KB
+ }
+}
+
+# upstream
+(yc) {
+ reverse_proxy https://partner-api.yclients.ru {
+  header_up Host partner-api.yclients.ru
+  header_up Authorization "Bearer {env.YCLIENTS_PARTNER_TOKEN}"
+  header_up Accept application/vnd.yclients.v2+json
+  header_up -Cookie
+  header_down -Set-Cookie
+  transport http {
+   dial_timeout 3s
+   response_header_timeout 6s
+  }
+ }
+}
+kremen.31.77.145.206.sslip.io {
+ @catalog {
+  method GET
+  header Authorization "Bearer {env.EDGE_KEY}"
+  path_regexp ^/api/v1/((company|staff|book_services)/(733381|222373|1444327)|book_times/(733381|222373|1444327)/[0-9]{1,12}/[0-9]{4}-[0-9]{2}-[0-9]{2})$
+ }
+ @login {
+  method POST
+  header Authorization "Bearer {env.EDGE_KEY}"
+  path /api/v1/book_code/733381 /api/v1/user/auth
+ }
+ request_body {
+  max_size 2KB
+ }
+ handle @catalog {
+  import yc
+ }
+ handle @login {
+  import yc
+ }
+ handle {
+  respond 404
+ }
+}

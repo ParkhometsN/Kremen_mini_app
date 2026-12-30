@@ -13,3 +13,7 @@ dist/
 *.sqlite*
 *.db
 tgcloud/tasks/provision.js
+
+/deploy/yc-edge/keys
+/deploy/yc-edge/data/
+/deploy/yc-edge/config/
