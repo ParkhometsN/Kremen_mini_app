@@ -26,7 +26,7 @@ function Icon({name}:{name:keyof typeof icons}){
 function format(time:number,options:Intl.DateTimeFormatOptions){
  return new Intl.DateTimeFormat('ru-RU',{...options,timeZone:'Europe/Moscow'}).format(time);
 }
-export function Profile({visits,gifts,show,go,avatar,appointment,staff}:{visits:Appointment[];gifts:import("./Demo").Gift[];show:(v:Appointment)=>void;go:(page:Page)=>void;avatar:ReactNode;appointment?:Appointment;staff:()=>void}){
+export function Profile({sessionControl,visits,gifts,show,go,avatar,appointment,staff}:{sessionControl:ReactNode;visits:Appointment[];gifts:import("./Demo").Gift[];show:(v:Appointment)=>void;go:(page:Page)=>void;avatar:ReactNode;appointment?:Appointment;staff:()=>void}){
  const [openedGift,setOpenedGift]=useState(0); const info=useRef<HTMLDialogElement>(null),barcode=useRef<HTMLDialogElement>(null),svg=useRef<SVGSVGElement>(null);
  const [now,setNow]=useState(Date.now);
  useEffect(()=>{
@@ -49,6 +49,7 @@ export function Profile({visits,gifts,show,go,avatar,appointment,staff}:{visits:
 
   </div>
   <div className="account-list">
+   {sessionControl}
    <Coupons book={()=>go("services")}/>
    {gifts.map((g,i)=><button className="wallet" key={i} onClick={()=>{
      setOpenedGift(i);JsBarcode(svg.current!,g.code||'DEMO'+String(g.image.split('').reduce((n,c)=>Math.imul(n,31)+c.charCodeAt(0)|0,i)>>>0),{format:'CODE128',displayValue:false,height:100,margin:20})

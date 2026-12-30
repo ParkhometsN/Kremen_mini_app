@@ -16,7 +16,7 @@ import {Promotions} from './Promotions';
 import {Lookbook} from './Lookbook';
 import {Preferences} from './Preferences';
 import './directory.css';
-import {Profile} from './Profile';
+import {Account,loginPreview} from './Account';
 import {Navigation,pin,type Page} from './Navigation';
 import {useMemo,useLayoutEffect,useEffect,useState,useRef, type KeyboardEvent} from 'react';
 import shops,{decorate} from './shops';
@@ -73,7 +73,7 @@ export function App(){
 
  const [panel,setPanel]=useState<'staff'|Staff>('staff');
  const [fromBranch,setFromBranch]=useState(false);
- const [page,setPage]=useState<Page>(linkedTime?(detail?'appointment':'history'):invitation?'profile':'home');
+ const [page,setPage]=useState<Page>(loginPreview()?'profile':linkedTime?(detail?'appointment':'profile'):invitation?'profile':'home');
  const [avatarError,setAvatarError]=useState(false);
  const [slot,pickSlot]=useState(0);
  const [selected,choose]=useState<string[]>([]);
@@ -223,7 +223,7 @@ export function App(){
    </section>
 
    </>}
-   {page==='profile'&&<Profile visits={upcoming} gifts={gifts} show={v=>{showVisit(v);go('appointment')}} go={next=>{setFromBranch(false);go(next)}} avatar={avatar} staff={()=>open('staff')}/>}
+   {page==='profile'&&<Account visits={upcoming} gifts={gifts} show={v=>{showVisit(v);go('appointment')}} go={next=>{setFromBranch(false);go(next)}} avatar={avatar} staff={()=>open('staff')}/>}
    {page==='branch'&&<><BranchHero id={shop.id} cover={cover(shop)} title={shop.title} address={shop.address}>
 
     <button className="return" onClick={()=>go('shops')} aria-label="Все филиалы">‹</button>
