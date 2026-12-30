@@ -12,3 +12,4 @@
 .account-list .session button{min-height:46px;width:auto;color:#0065db;font-size:15px}
 .app-shell .login-action{bottom:calc(16px + max(var(--bottom),var(--keyboard-overlap,0px)))}
 .app-shell .account-screen{scroll-padding-bottom:calc(var(--nav-space) + var(--keyboard-overlap,0px))}
+.inline-login label{display:block;margin:0 0 9px;font-size:16px;font-weight:600;letter-spacing:-.03em;color:#101010}

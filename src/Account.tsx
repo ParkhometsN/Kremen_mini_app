@@ -89,9 +89,10 @@ export function Account({onAction,...props}:Props&{onAction:(action:string)=>voi
    if(sms)run('verify',{code})
    else run('send',{phone:normalized})
   }}>
+   <label htmlFor="yc-credential">Вход в YCLIENTS</label>
    <div className="phone-field">
-    {sms?<input key="code" aria-label="Код из SMS" placeholder="Код из SMS" inputMode="numeric" autoComplete="one-time-code" maxLength={8} readOnly={busy} autoFocus value={code} onChange={e=>{setCode(e.target.value);setError('')}}/>:
-     <input key="phone" aria-label="Телефон для входа в YCLIENTS" placeholder="Номер телефона" type="tel" autoComplete="tel" maxLength={24} readOnly={busy&&stage!=='checking'} value={phone} onChange={e=>{setPhone(e.target.value);setError('')}}/>}
+    {sms?<input id="yc-credential" key="code" aria-label="Код из SMS" placeholder="Код из SMS" inputMode="numeric" autoComplete="one-time-code" maxLength={8} readOnly={busy} autoFocus value={code} onChange={e=>{setCode(e.target.value);setError('')}}/>:
+     <input id="yc-credential" key="phone" aria-label="Телефон для входа в YCLIENTS" placeholder="Номер телефона" type="tel" autoComplete="tel" maxLength={24} readOnly={busy&&stage!=='checking'} value={phone} onChange={e=>{setPhone(e.target.value);setError('')}}/>}
     {active&&<button type="button" aria-label={sms?'Изменить номер':'Очистить номер'} disabled={busy} onClick={()=>{setPhone('');setCode('');setStage('login');setError('')}}>×</button>}
    </div>
    {sms&&<p>Код отправлен на {phone}</p>}
