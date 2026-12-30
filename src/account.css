@@ -16,3 +16,4 @@
 .visit-row{padding:18px 0;border-bottom:1px solid #eee;line-height:1.4}
 .visit-row time,.visit-row span{display:block;color:#666;font-size:14px}
 .visit-row strong{display:block;margin:5px 0;font-size:18px;letter-spacing:-.4px}
+.account-list .inline-login button.resend{width:auto;min-height:40px;color:#006adc;font-size:15px;background:none;border:none}

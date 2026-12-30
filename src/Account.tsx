@@ -3,12 +3,15 @@ import {Profile} from './Profile'
 import {cloud} from './cloud'
 import './account.css'
 
-type Response={state?:'profile'|'code'|'login';suffix?:string;error?:string;}
+type Response={state?:'profile'|'code'|'login';suffix?:string;retryAfter?:number;error?:string;}
 const messages:Record<string,string>={
  phone:'Введите мобильный номер в формате +7 900 000 00 00.',
  code:'Проверьте код из SMS.',
  expired:'Срок кода истёк. Запросите новый.',
- limit:'Слишком много попыток. Попробуйте позже.',
+ cooldown:'Повторная отправка пока недоступна.',
+ hourly:'Достигнут часовой лимит запросов SMS. Попробуйте позже.',
+ attempts:'Попытки для этого кода закончились. Запросите новый код.',
+ provider:'YCLIENTS временно ограничил попытки входа. Попробуйте позже.',
  configuration:'Подключение YCLIENTS ещё не настроено.',
  connection:'Нет связи с YCLIENTS. Попробуйте ещё раз.'
 }
@@ -21,6 +24,19 @@ export function Account({onAction,...props}:Props&{onAction:(action:string)=>voi
  const [stage,setStage]=useState<'checking'|'login'|'code'|'profile'>('checking')
  const [phone,setPhone]=useState(''),[code,setCode]=useState(''),[suffix,setSuffix]=useState('')
  const [error,setError]=useState(''),[busy,setBusy]=useState(false)
+ const [until,setUntil]=useState(0)
+ const [seconds,setSeconds]=useState(0)
+ useEffect(()=>{
+  if(!until)return
+  const tick=()=>{
+   const left=Math.max(0,Math.ceil((until-Date.now())/1000))
+   setSeconds(left)
+   if(!left)setUntil(0)
+  }
+  tick()
+  const timer=setInterval(tick,1000)
+  return ()=>clearInterval(timer)
+ },[until])
  const latest=useRef(0)
  const input=useRef<HTMLInputElement>(null)
  const [focused,setFocused]=useState(false)
@@ -34,6 +50,10 @@ export function Account({onAction,...props}:Props&{onAction:(action:string)=>voi
   try{
    const data=await cloud<Response>('session',{action,...extra},ctrl.signal)
    if(seq!==latest.current)return
+   if(data.retryAfter!==undefined){
+    setSeconds(data.retryAfter)
+    setUntil(data.retryAfter?Date.now()+data.retryAfter*1000:0)
+   }
    if(data.error){
     setError(messages[data.error]||messages.connection)
     if(data.error==='expired')setStage('login')
@@ -41,6 +61,10 @@ export function Account({onAction,...props}:Props&{onAction:(action:string)=>voi
    }
    if(!data.state)throw Error()
    setStage(data.state)
+   if(data.state==='code'){
+    setSuffix(data.suffix||'')
+    if(action==='status')setPhone('')
+   }
    if(data.state!=='code'){setCode('');setQuick(false)}
    if(data.state==='profile')setFocused(false)
    if(data.state!=='code'){if(action!=='status'||data.state==='profile')setPhone('');setSuffix(data.suffix||'')}
@@ -93,6 +117,7 @@ export function Account({onAction,...props}:Props&{onAction:(action:string)=>voi
  return <Profile {...props} sessionControl={<form id="yc-login" className="inline-login" onSubmit={e=>{
    e.preventDefault()
    if(busy)return
+   if(!sms&&seconds){setError(messages.cooldown);return}
    input.current?.focus({preventScroll:true})
    if(!window.Telegram?.WebApp?.initData){setError('Для входа откройте KREMEN в Telegram.');return}
    const digits=phone.replace(/\D/g,'')
@@ -120,7 +145,12 @@ export function Account({onAction,...props}:Props&{onAction:(action:string)=>voi
       input.current?.blur();setFocused(false);setPhone('');setCode('');setQuick(false);setStage('login');setError('')
     }}>×</button>}
    </div>
-   {sms&&<p>{sending?'Отправляем код…':'Код отправлен на '+phone}</p>}
+   {sms&&<p>{sending?'Отправляем код…':'Код отправлен на '+(phone||'+7 ••• ••• '+suffix.slice(0,2)+' '+suffix.slice(2))}</p>}
+   {!sending&&(sms||seconds>0)&&(seconds>0?<p aria-live="off">Повторная отправка через {seconds} с</p>:
+    <button className="resend" type="button" disabled={busy} onPointerDown={e=>e.preventDefault()} onClick={()=>{
+     input.current?.focus({preventScroll:true})
+     setCode('');setQuick(false);setSending(true);run('resend')
+    }}>Отправить код ещё раз</button>)}
    {alert}
   </form>}/>
 }

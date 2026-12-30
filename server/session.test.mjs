@@ -15,7 +15,9 @@ function setup(){
    return {ok:true}
   }
  }
- return (action,params={},request=()=>{throw Error('unexpected request')},uid=1)=>session({action,...params},uid,kv,request)
+ const run=(action,params={},request=()=>{throw Error('unexpected request')},uid=1)=>session({action,...params},uid,kv,request)
+ run.elapseMinute=()=>{data.delete('yc:wait:1');data.get('yc:account:1').issued-=61000}
+ return run
 }
 const phone='79000000000'
 test('Only the confirmed account can reopen the profile, logout revokes access',async()=>{
@@ -25,8 +27,13 @@ test('Only the confirmed account can reopen the profile, logout revokes access',
  assert.deepEqual(await run('send',{phone},(path,b)=>{
   assert.equal(path,'book_code/733381')
   assert.deepEqual(b,{phone})
- }),{state:'code'})
- assert.equal((await run('send',{phone})).error,'limit')
+ }),{state:'code',suffix:'0000',retryAfter:60})
+ const pending=await run('status')
+ assert.equal(pending.state,'code')
+ assert.equal(pending.phone,undefined)
+ assert.deepEqual(await run('send',{phone}),pending)
+ assert.deepEqual(await run('resend'),pending)
+ assert.equal((await run('send',{phone:'79999999999'})).error,'cooldown')
  assert.equal((await run('verify',{code:'1234'},null,2)).error,'expired')
  assert.equal((await run('verify',{code:'1234'},()=>({phone:'79999999999',id:5,user_token:'test'}))).error,'code')
  const verified=await run('verify',{code:'1234',phone:'79999999999'},(path,b)=>{
@@ -48,6 +55,23 @@ test('Validation, throttling, and upstream failures never grant access',async()=
  const retry=setup()
  await retry('send',{phone},()=>{})
  for(let i=0;i<5;i++)assert.equal((await retry('verify',{code:'1234'},()=>null)).error,'code')
- assert.equal((await retry('verify',{code:'1234'})).error,'limit')
- assert.deepEqual(await retry('status'),{state:'login'})
+ assert.equal((await retry('verify',{code:'1234'})).error,'attempts')
+ assert.equal((await retry('status')).state,'code')
+})
+test('Returning to SMS requires no new send and explicit retries respect the hourly limit',async()=>{
+ const run=setup()
+ let sends=0
+ const send=()=>{sends++}
+ assert.equal((await run('resend')).error,'expired')
+ await run('send',{phone},send)
+ for(let i=0;i<3;i++){
+  run.elapseMinute()
+  assert.equal((await run('status')).retryAfter,0)
+  assert.equal((await run('send',{phone})).state,'code')
+  assert.equal((await run('resend',{},send)).state,'code')
+ }
+ run.elapseMinute()
+ assert.equal((await run('resend',{},send)).error,'hourly')
+ assert.equal(sends,4)
+ assert.equal((await run('status')).state,'code')
 })
