@@ -111,9 +111,7 @@ export function Account({onAction,...props}:Props&{onAction:(action:string)=>voi
   }
  },[active])
  const alert=error&&<p role="alert">{error}</p>
- if(stage==='profile')return <Profile {...props} sessionControl={<div className="session">
-  <span>YCLIENTS · +7 ••• ••• {suffix.slice(0,2)} {suffix.slice(2)}</span>{alert}
- </div>} logout={<button className="logout" disabled={busy} onClick={()=>run('logout')}>Выйти из аккаунта</button>}/>
+ if(stage==='profile')return <Profile {...props} sessionControl={error&&<div className="session">{alert}</div>} logout={<button className="logout" disabled={busy} onClick={()=>run('logout')}>Выйти из аккаунта</button>}/>
  return <Profile {...props} sessionControl={<form id="yc-login" className="inline-login" onSubmit={e=>{
    e.preventDefault()
    if(busy)return

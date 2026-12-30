@@ -57,7 +57,7 @@ export function Gifts({save,homePage}:{homePage:()=>void;save:(g:import('./Demo'
  }
  return <>
   <section className="gift-gallery"><h2>Подарочные сертификаты</h2>
-   <button className="one-gift" onClick={start}><img onLoad={()=>{for(const d of catalog.styles.slice(1)){const img=new Image();img.fetchPriority="low";img.src=preview(d.src)}}} src={preview(home.src)} alt="Сертификат KREMEN"/><span>Выбрать дизайн ↗</span></button>
+   <button className="one-gift" onClick={start}><img loading="lazy" src={preview(home.src)} alt="Сертификат KREMEN"/><span>Выбрать дизайн ↗</span></button>
   </section>
   <dialog onClose={()=>setOpened(false)} ref={modal} className={'giftbox'+(step===0?' choosing':'')} onCancel={e=>{if(step&&step<3){e.preventDefault();change(step-1)}}} aria-label="Электронный сертификат">
    <header><button onClick={()=>step&&step<3?change(step-1):modal.current?.close()} aria-label="К предыдущему шагу">‹</button><strong>Электронный сертификат</strong><button aria-label="Закрыть" onClick={()=>modal.current?.close()}>×</button></header>

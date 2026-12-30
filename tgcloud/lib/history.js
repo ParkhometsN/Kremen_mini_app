@@ -10,7 +10,8 @@ export function pastVisits(rows,now){
   if(/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?$/.test(date))date+='+03:00'
   const at=Date.parse(date)
   if(!Number.isFinite(at)||at>now)continue
-  visits.push({id:row.id,branch,at,master:row.staff?.name||'',
+  const photo=[row.staff?.avatar_big,row.staff?.avatar].find(url=>typeof url==='string'&&url.startsWith('https://assets.yclients.com/'))
+  visits.push({staffId:Number(row.staff?.id||row.staff_id)||null,photo:photo||'',id:row.id,branch,at,master:row.staff?.name||'',
    services:(row.services||[]).map(s=>s.title).filter(Boolean)})
  }
  return visits.sort((a,b)=>b.at-a.at)

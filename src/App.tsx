@@ -33,6 +33,21 @@ function Photo({src}:{src:string}){
  return <div className="branch-cover">{src&&<img loading="lazy" src={src} alt="" onError={e=>e.currentTarget.hidden=true}/>}</div>
 }
 function Arrow(){return <svg width="18" height="20" viewBox="0 0 18 20" fill="none" aria-hidden="true"><path d="M2 10h13M9 4l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>}
+function ServiceVideo(){
+ const ref=useRef<HTMLVideoElement>(null)
+ useEffect(()=>{
+  const video=ref.current!
+  const observer=new IntersectionObserver(([entry])=>{
+   if(entry.isIntersecting){
+    if(!video.hasAttribute('src'))video.src='/assets/services/cut.mp4'
+    video.play().catch(()=>{})
+   }else video.pause()
+  })
+  observer.observe(video)
+  return ()=>observer.disconnect()
+ },[])
+ return <video ref={ref} muted loop playsInline preload="none" aria-hidden="true" poster="/assets/services/extra.jpg"/>
+}
 export function App(){
  const [query,setQuery]=useState('');
  const normalize=(text:string)=>text.toLowerCase().replace(/ё/g,'е').replace(/[^а-яa-z0-9]/g,'');
@@ -60,10 +75,6 @@ export function App(){
   loadCatalog(chosenShop.id).then(result=>{if(active)setData(result)}).catch(()=>{if(active)setFailed(true)});
   return ()=>{active=false}
  },[chosenShop,attempt]);
- useEffect(()=>{
-  const timer=setTimeout(()=>shops.filter(s=>s.id!==chosenShop.id).forEach(s=>void loadCatalog(s.id).catch(()=>{})),700)
-  return ()=>clearTimeout(timer)
- },[chosenShop])
  const shop=useMemo(()=>decorate(chosenShop,data),[chosenShop,data]);
  const services=shop.services;
  const rows=services.map(x=>({name:x.title,category:data?.categories.find(c=>c.id===x.categoryId)?.title||String(x.categoryId)}));
@@ -210,7 +221,7 @@ export function App(){
      <button className="services-arrow" aria-label="К блоку услуг" disabled={!data} onClick={()=>{setFromBranch(false);go('services')}}><Arrow/></button>
     </div>
     <button className="services-card media-card" disabled={!data} onClick={()=>{setFromBranch(false);go('services')}}>
-     <video muted autoPlay loop playsInline preload="metadata" aria-hidden="true" poster="/assets/services/extra.jpg" src="/assets/services/cut.mp4"/>
+     <ServiceVideo/>
      <span className="section-copy"><strong>{data?serviceCount:"Услуги и комплексы"}</strong><small>{data?subtitle:""}</small></span>
     </button>
     <div className="service-pair">

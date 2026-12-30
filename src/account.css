@@ -10,10 +10,11 @@
 .app-shell .login-action{bottom:calc(16px + max(var(--bottom),var(--keyboard-overlap,0px)))}
 .app-shell .account-screen{scroll-padding-bottom:calc(var(--nav-space) + var(--keyboard-overlap,0px))}
 .inline-login label{display:block;margin:0 0 9px;font-size:16px;font-weight:600;letter-spacing:-.03em;color:#101010}
-.account-list .logout{color:#c02c29;justify-content:center}
+.account-list button.logout{margin-top:36px;color:#c02c29;justify-content:center}
 .app-shell button.login-action,.app-shell button.login-action:active{left:0;right:0;margin-inline:auto;transform:none;transition:none;touch-action:manipulation}
 .app-shell .login-action[aria-busy=true]{background:#3269ad}
-.visit-row{padding:18px 0;border-bottom:1px solid #eee;line-height:1.4}
+.visit-row .visit-photo{display:grid;place-items:center;width:58px;height:58px;object-fit:cover;border-radius:50%;background:#edf4ff;color:#0073fa;font-size:21px;font-weight:600}
+.visit-row{display:grid;grid-template-columns:minmax(0,1fr) 58px;align-items:center;gap:12px;overflow-wrap:anywhere;padding:18px 0;border-bottom:1px solid #eee;line-height:1.4}
 .visit-row time,.visit-row span{display:block;color:#666;font-size:14px}
 .visit-row strong{display:block;margin:5px 0;font-size:18px;letter-spacing:-.4px}
 .account-list .inline-login button.resend{width:auto;min-height:40px;color:#006adc;font-size:15px;background:none;border:none}

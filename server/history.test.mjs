@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {history,pastVisits} from '../tgcloud/lib/history.js'
-const row={id:1,company:{id:216348},datetime:'2026-12-21T14:00:00+03:00',attendance:1,services:[{title:'Стрижка'}],comment:'private',staff:{name:'Иван'}}
+const row={id:1,company:{id:216348},datetime:'2026-12-21T14:00:00+03:00',attendance:1,services:[{title:'Стрижка'}],comment:'private',staff:{id:71,name:'Иван',avatar:'https://assets.yclients.com/avatar.jpg'}}
 test('History includes completed Kremen visits only, latest first',()=>{
  const rows=[row,{...row,id:2,company:{id:733381},date:'2026-12-22 11:00:00',datetime:null},
  ...[{deleted:true},{company:{id:111}},{attendance:-1},{visit_attendance:2},{attendance:0},{datetime:'2030-01-01'}].map(x=>({...row,...x}))]
@@ -9,6 +9,8 @@ test('History includes completed Kremen visits only, latest first',()=>{
  assert.deepEqual(data.map(x=>x.id),[2,1])
  assert.equal(data[0].at,Date.parse('2026-12-22T08:00:00Z'))
  assert.deepEqual(data[1].services,['Стрижка'])
+ assert.equal(data[1].staffId,71)
+ assert.equal(data[1].photo,row.staff.avatar)
  assert.equal('comment' in data[1],false)
 })
 test('History requires verified session and drops results after logout',async()=>{
