@@ -73,6 +73,7 @@ export function App(){
 
  const [panel,setPanel]=useState<'staff'|Staff>('staff');
  const [fromBranch,setFromBranch]=useState(false);
+ const [loginAction,setLoginAction]=useState('');
  const [page,setPage]=useState<Page>(loginPreview()?'profile':linkedTime?(detail?'appointment':'profile'):invitation?'profile':'home');
  const [avatarError,setAvatarError]=useState(false);
  const [slot,pickSlot]=useState(0);
@@ -223,7 +224,7 @@ export function App(){
    </section>
 
    </>}
-   {page==='profile'&&<Account visits={upcoming} gifts={gifts} show={v=>{showVisit(v);go('appointment')}} go={next=>{setFromBranch(false);go(next)}} avatar={avatar} staff={()=>open('staff')}/>}
+   {page==='profile'&&<Account onAction={setLoginAction} visits={upcoming} gifts={gifts} show={v=>{showVisit(v);go('appointment')}} go={next=>{setFromBranch(false);go(next)}} avatar={avatar} staff={()=>open('staff')}/>}
    {page==='branch'&&<><BranchHero id={shop.id} cover={cover(shop)} title={shop.title} address={shop.address}>
 
     <button className="return" onClick={()=>go('shops')} aria-label="Все филиалы">‹</button>
@@ -287,7 +288,7 @@ export function App(){
     </div></>}
    </section>}
   </main>
-  {page!=='branch'&&page!=='times'&&<Navigation page={page} go={next=>{setFromBranch(false);go(next)}}/>}
+  {page==='profile'&&loginAction?<button className="bottom-navigation login-action" type="submit" form="yc-login" disabled={loginAction==='Подождите…'}>{loginAction}</button>:page!=='branch'&&page!=='times'&&<Navigation page={page} go={next=>{setFromBranch(false);go(next)}}/>}
   <Incoming accept={gift=>{if(!gifts.some(g=>g.code===gift.code))saveGifts([gift,...gifts]);go("profile")}}/>
   <dialog ref={dialog} className="masters" aria-labelledby="sheet-title" onCancel={e=>{if(panel!=='staff'){e.preventDefault();setPanel('staff')}}}>
    {panel==='staff'?<div className="roster">

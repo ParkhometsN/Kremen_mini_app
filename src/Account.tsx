@@ -1,4 +1,4 @@
-import {useEffect,useState,useRef,type ComponentProps} from 'react'
+import {useEffect,useLayoutEffect,useState,useRef,type ComponentProps} from 'react'
 import {Profile} from './Profile'
 import {cloud} from './cloud'
 import './account.css'
@@ -17,12 +17,7 @@ export function loginPreview(){
  const start=(window.Telegram?.WebApp?.initDataUnsafe as {start_param?:string}|undefined)?.start_param
  return start==='yc_login'||new URLSearchParams(location.search).get('tgWebAppStartParam')==='yc_login'
 }
-export function Account(props:Props){
- // The current profile only contains Telegram demo data. Never put YCLIENTS data here.
- if(import.meta.env.VITE_YC_LOGIN!=='enabled'&&!loginPreview())return <Profile {...props} sessionControl={null}/>
- return <SignIn {...props}/>
-}
-function SignIn(props:Props){
+export function Account({onAction,...props}:Props&{onAction:(action:string)=>void}){
  const [stage,setStage]=useState<'checking'|'login'|'code'|'profile'>('checking')
  const [phone,setPhone]=useState(''),[code,setCode]=useState(''),[suffix,setSuffix]=useState('')
  const [error,setError]=useState(''),[busy,setBusy]=useState(false)
@@ -42,8 +37,8 @@ function SignIn(props:Props){
    }
    if(!data.state)throw Error()
    setStage(data.state);setCode('')
-   if(data.state!=='code'){setPhone('');setSuffix(data.suffix||'')}
-  }catch{if(seq===latest.current&&action==='status')setStage('checking');if(seq===latest.current)setError(window.Telegram?.WebApp?.initData?messages.connection:'Для входа откройте KREMEN в Telegram.')}
+   if(data.state!=='code'){if(action!=='status'||data.state==='profile')setPhone('');setSuffix(data.suffix||'')}
+  }catch{if(seq===latest.current&&action==='status'&&stage==='checking'){setStage('login');return}if(seq===latest.current)setError(window.Telegram?.WebApp?.initData?messages.connection:'Для входа откройте KREMEN в Telegram.')}
   finally{clearTimeout(timeout);if(seq===latest.current)setBusy(false)}
  }
  useEffect(()=>{if(window.Telegram?.WebApp?.initData)run('status');else setStage('login');return ()=>{latest.current++}},[])
@@ -54,33 +49,52 @@ function SignIn(props:Props){
   const timer=setInterval(refresh,60000)
   return ()=>{document.removeEventListener('visibilitychange',refresh);clearInterval(timer)}
  },[stage])
+ const sms=stage==='code'
+ const active=sms||!!phone.trim()
+ useLayoutEffect(()=>{
+  onAction(active?(busy?'Подождите…':sms?'Подтвердить':'Войти'):'')
+  return ()=>onAction('')
+ },[active,busy,sms,onAction])
+ useLayoutEffect(()=>{
+  const viewport=window.visualViewport
+  const shell=document.querySelector<HTMLElement>('.app-shell')
+  if(!active||!viewport||!shell)return
+  function resize(){
+   if(!shell||!viewport)return
+   const covered=shell.getBoundingClientRect().bottom-viewport.height-viewport.offsetTop
+   shell.style.setProperty('--keyboard-overlap',Math.max(0,covered)+'px')
+  }
+  resize()
+  viewport.addEventListener('resize',resize)
+  viewport.addEventListener('scroll',resize)
+  return ()=>{
+   viewport.removeEventListener('resize',resize)
+   viewport.removeEventListener('scroll',resize)
+   shell.style.removeProperty('--keyboard-overlap')
+  }
+ },[active])
  const alert=error&&<p role="alert">{error}</p>
  if(stage==='profile')return <Profile {...props} sessionControl={<div className="session">
   <span>YCLIENTS · +7 ••• ••• {suffix.slice(0,2)} {suffix.slice(2)}</span>
   <button disabled={busy} onClick={()=>run('logout')}>Выйти</button>{alert}
  </div>}/>
- const sms=stage==='code'
- return <section className="login">
-  <img src="/assets/first-screen/wordmark.svg" alt="KREMEN"/>
-  <div><h1>{sms?'Код из SMS':'Вход в YCLIENTS'}</h1>
-  <p>{sms?'Введите код, отправленный на '+phone:'Войдите по номеру, который указывали при записи в KREMEN. На него придёт SMS с кодом.'}</p></div>
-  {stage==='checking'?<>{alert}{busy?<p>Проверяем вход…</p>:<button onClick={()=>run('status')}>Повторить</button>}</>:
-  <form onSubmit={e=>{
+ return <Profile {...props} sessionControl={<form id="yc-login" className="inline-login" onSubmit={e=>{
    e.preventDefault()
    if(busy)return
    if(!window.Telegram?.WebApp?.initData){setError('Для входа откройте KREMEN в Telegram.');return}
    const digits=phone.replace(/\D/g,'')
    const normalized=digits.length===10?'7'+digits:digits.replace(/^8/,'7')
    if(!sms&&!/^79\d{9}$/.test(normalized)){setError(messages.phone);return}
+   if(sms&&!/^\d{4,8}$/.test(code)){setError(messages.code);return}
    if(sms)run('verify',{code})
    else run('send',{phone:normalized})
   }}>
-   {sms?<label>Код подтверждения<input disabled={busy} key="code" inputMode="numeric" autoComplete="one-time-code" required pattern="[0-9]{4,8}" maxLength={8} value={code} onChange={e=>setCode(e.target.value)}/></label>:
-   <label>Телефон<input disabled={busy} key="phone" type="tel" autoComplete="tel" placeholder="+7 900 000 00 00" required maxLength={20} value={phone} onChange={e=>setPhone(e.target.value)}/></label>}
+   <div className="phone-field">
+    {sms?<input key="code" aria-label="Код из SMS" placeholder="Код из SMS" inputMode="numeric" autoComplete="one-time-code" maxLength={8} readOnly={busy} autoFocus value={code} onChange={e=>{setCode(e.target.value);setError('')}}/>:
+     <input key="phone" aria-label="Телефон для входа в YCLIENTS" placeholder="Номер телефона" type="tel" autoComplete="tel" maxLength={24} readOnly={busy&&stage!=='checking'} value={phone} onChange={e=>{setPhone(e.target.value);setError('')}}/>}
+    {active&&<button type="button" aria-label={sms?'Изменить номер':'Очистить номер'} disabled={busy} onClick={()=>{setPhone('');setCode('');setStage('login');setError('')}}>×</button>}
+   </div>
+   {sms&&<p>Код отправлен на {phone}</p>}
    {alert}
-   <button disabled={busy}>{busy?'Подождите…':sms?'Войти':'Получить код'}</button>
-   {sms&&<button type="button" disabled={busy} onClick={()=>{setCode('');setStage('login');setError('')}}>Изменить номер или запросить новый код</button>}
-   {!window.Telegram?.WebApp?.initData&&<small><a href="https://t.me/kremen_barbershop_app?startapp=yc_login">Открыть в Telegram</a></small>}
-  </form>}
- </section>
+  </form>}/>
 }
