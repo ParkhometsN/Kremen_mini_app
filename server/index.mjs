@@ -19,7 +19,7 @@ const server=http.createServer(async(req,res)=>{
  if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405,{'Allow':'GET, HEAD'});return res.end();}
  try{
  const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
- const times=pathname.match(/^\/api\/times\/(733381|222373|1444327)\/(\d{4}-\d{2}-\d{2})\/(\d{1,10})\/(\d{1,10}(?:,\d{1,10}){0,39})$/);
+ const times=pathname.match(/^\/api\/times\/(733381|222373|1444327|216348)\/(\d{4}-\d{2}-\d{2})\/(\d{1,10})\/(\d{1,10}(?:,\d{1,10}){0,39})$/);
  if(times){
   res.setHeader('Access-Control-Allow-Origin','https://app8811346423.tgcloud.ai');
   const [,company,date,staff,service]=times;
@@ -38,7 +38,7 @@ const server=http.createServer(async(req,res)=>{
   res.writeHead(200,{'Content-Type':types['.json'],'Cache-Control':'no-store'});
   return res.end(JSON.stringify([...new Set(slots)].sort()));
  }
- const id=pathname==='/api/catalog'?process.env.YCLIENTS_BRANCH_ID:pathname.match(/^\/api\/catalog\/(222373|1444327|733381)$/)?.[1];
+ const id=pathname==='/api/catalog'?process.env.YCLIENTS_BRANCH_ID:pathname.match(/^\/api\/catalog\/(222373|1444327|216348|733381)$/)?.[1];
  if(id){res.setHeader('Cache-Control','no-store');try{const data=await catalog(id);res.writeHead(200,{'Content-Type':types['.json']});return res.end(JSON.stringify(data));}catch{res.writeHead(503,{'Content-Type':types['.json']});return res.end(JSON.stringify({error:'Не удалось загрузить каталог. Попробуйте ещё раз.'}));}}
  if(pathname==='/health'){res.writeHead(200,{'Content-Type':types['.json']});return res.end('{"ok":true}');}
  if(pathname.startsWith('/api/')){res.writeHead(404);return res.end();}

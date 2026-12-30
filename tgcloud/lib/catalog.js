@@ -20,7 +20,7 @@ export async function read(path){
  return body.data
 }
 export async function part(id,path){
- if(![733381,222373,1444327].includes(id)||!['company','staff','book_services'].includes(path))throw Error('input')
+ if(![733381,222373,1444327,216348].includes(id)||!['company','staff','book_services'].includes(path))throw Error('input')
  const key=path+':'+id
  const hit=await cache.get(key)
  if(hit&&(path==='company'?hit.name:path==='staff'?(!hit.length||'role' in hit[0]):hit.updatedAt))return hit
@@ -29,14 +29,14 @@ export async function part(id,path){
  const value=JSON.parse(JSON.stringify(normalized))
  if(path==='book_services'){delete value.branch;delete value.staff}
  if(path==='company'&&(!value.latitude||!value.longitude)){
-  const coords={733381:[59.866643,30.387942],222373:[59.871886,30.321622],1444327:[60.032559,30.200881]}
+  const coords={733381:[59.866643,30.387942],222373:[59.871886,30.321622],1444327:[60.032559,30.200881],216348:[59.834021,30.359641]}
   ;[value.latitude,value.longitude]=coords[id]
  }
  await cache.set(key,value,{ttl:300})
  return value
 }
 export async function catalog(id,saved=false){
- if(![733381,222373,1444327].includes(id))throw Error('branch')
+ if(![733381,222373,1444327,216348].includes(id))throw Error('branch')
  const key='normalized:'+id
  if(saved){
   const value=await kv.get(key)

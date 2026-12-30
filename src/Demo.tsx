@@ -75,7 +75,7 @@ export function Slots({slot,pick,services,shop,master,names,total,confirm,back,o
  const current=result?.key===key?result:undefined
  const live=current?.times
  const slots=(live??saved??[]).map(t=>start+Number(t.slice(0,2))*3600000+Number(t.slice(3))*60000)
- const url=shop.id===733381?'n781010':shop.id===222373?'n224643':'n1626918'
+ const url=shop.id===733381?'n781010':shop.id===222373?'n224643':shop.id===216348?'n217882':'n1626918'
  const hours=slots.filter(t=>t>now&&!occupied.some(a=>a.end===t))
  return <><button className="back-link" onClick={back}>‹ К филиалу</button>
  <div className="calendar"><header><h1>{msk(start,{weekday:'short'})}</h1><span>{msk(start,{day:'numeric',month:'long'})}</span></header>

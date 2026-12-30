@@ -12,7 +12,7 @@ const messages:Record<string,string>={
  configuration:'Подключение YCLIENTS ещё не настроено.',
  connection:'Нет связи с YCLIENTS. Попробуйте ещё раз.'
 }
-type Props=Omit<ComponentProps<typeof Profile>,'sessionControl'>
+type Props=Omit<ComponentProps<typeof Profile>,'sessionControl'|'logout'>
 export function loginPreview(){
  const start=(window.Telegram?.WebApp?.initDataUnsafe as {start_param?:string}|undefined)?.start_param
  return start==='yc_login'||new URLSearchParams(location.search).get('tgWebAppStartParam')==='yc_login'
@@ -22,6 +22,10 @@ export function Account({onAction,...props}:Props&{onAction:(action:string)=>voi
  const [phone,setPhone]=useState(''),[code,setCode]=useState(''),[suffix,setSuffix]=useState('')
  const [error,setError]=useState(''),[busy,setBusy]=useState(false)
  const latest=useRef(0)
+ const input=useRef<HTMLInputElement>(null)
+ const [focused,setFocused]=useState(false)
+ const [sending,setSending]=useState(false)
+ const [quick,setQuick]=useState(false)
  async function run(action:string,extra:object={}){
   const seq=++latest.current
   setBusy(true);setError('')
@@ -36,10 +40,12 @@ export function Account({onAction,...props}:Props&{onAction:(action:string)=>voi
     return
    }
    if(!data.state)throw Error()
-   setStage(data.state);setCode('')
+   setStage(data.state)
+   if(data.state!=='code'){setCode('');setQuick(false)}
+   if(data.state==='profile')setFocused(false)
    if(data.state!=='code'){if(action!=='status'||data.state==='profile')setPhone('');setSuffix(data.suffix||'')}
   }catch{if(seq===latest.current&&action==='status'&&stage==='checking'){setStage('login');return}if(seq===latest.current)setError(window.Telegram?.WebApp?.initData?messages.connection:'Для входа откройте KREMEN в Telegram.')}
-  finally{clearTimeout(timeout);if(seq===latest.current)setBusy(false)}
+  finally{clearTimeout(timeout);if(seq===latest.current){setBusy(false);setSending(false)}}
  }
  useEffect(()=>{if(window.Telegram?.WebApp?.initData)run('status');else setStage('login');return ()=>{latest.current++}},[])
  useEffect(()=>{
@@ -49,53 +55,72 @@ export function Account({onAction,...props}:Props&{onAction:(action:string)=>voi
   const timer=setInterval(refresh,60000)
   return ()=>{document.removeEventListener('visibilitychange',refresh);clearInterval(timer)}
  },[stage])
- const sms=stage==='code'
- const active=sms||!!phone.trim()
+ const sms=stage==='code'||sending
+ const active=stage!=='profile'&&(focused||sms||!!phone.trim())
  useLayoutEffect(()=>{
-  onAction(active?(busy?'Подождите…':sms?'Подтвердить':'Войти'):'')
-  return ()=>onAction('')
- },[active,busy,sms,onAction])
+  onAction(active?(busy?'busy':'ready'):'')
+ },[active,busy,onAction])
+ useLayoutEffect(()=>()=>onAction(''),[onAction])
+ useEffect(()=>{
+  if(!quick||busy||stage!=='code')return
+  setQuick(false)
+  if(/^\d{4,8}$/.test(code))run('verify',{code})
+ },[quick,busy,stage,code])
  useLayoutEffect(()=>{
   const viewport=window.visualViewport
   const shell=document.querySelector<HTMLElement>('.app-shell')
   if(!active||!viewport||!shell)return
-  function resize(){
-   if(!shell||!viewport)return
-   const covered=shell.getBoundingClientRect().bottom-viewport.height-viewport.offsetTop
-   shell.style.setProperty('--keyboard-overlap',Math.max(0,covered)+'px')
+  let frame=0
+  const resize=()=>{
+   cancelAnimationFrame(frame)
+   frame=requestAnimationFrame(()=>{
+    const covered=shell.clientHeight-viewport.height-viewport.offsetTop
+    shell.style.setProperty('--keyboard-overlap',Math.max(0,Math.round(covered))+'px')
+   })
   }
   resize()
   viewport.addEventListener('resize',resize)
-  viewport.addEventListener('scroll',resize)
   return ()=>{
+   cancelAnimationFrame(frame)
    viewport.removeEventListener('resize',resize)
-   viewport.removeEventListener('scroll',resize)
    shell.style.removeProperty('--keyboard-overlap')
   }
  },[active])
  const alert=error&&<p role="alert">{error}</p>
  if(stage==='profile')return <Profile {...props} sessionControl={<div className="session">
-  <span>YCLIENTS · +7 ••• ••• {suffix.slice(0,2)} {suffix.slice(2)}</span>
-  <button disabled={busy} onClick={()=>run('logout')}>Выйти</button>{alert}
- </div>}/>
+  <span>YCLIENTS · +7 ••• ••• {suffix.slice(0,2)} {suffix.slice(2)}</span>{alert}
+ </div>} logout={<button className="logout" disabled={busy} onClick={()=>run('logout')}>Выйти из аккаунта</button>}/>
  return <Profile {...props} sessionControl={<form id="yc-login" className="inline-login" onSubmit={e=>{
    e.preventDefault()
    if(busy)return
+   input.current?.focus({preventScroll:true})
    if(!window.Telegram?.WebApp?.initData){setError('Для входа откройте KREMEN в Telegram.');return}
    const digits=phone.replace(/\D/g,'')
    const normalized=digits.length===10?'7'+digits:digits.replace(/^8/,'7')
    if(!sms&&!/^79\d{9}$/.test(normalized)){setError(messages.phone);return}
    if(sms&&!/^\d{4,8}$/.test(code)){setError(messages.code);return}
    if(sms)run('verify',{code})
-   else run('send',{phone:normalized})
+   else {setSending(true);setCode('');setQuick(false);run('send',{phone:normalized})}
   }}>
-   <label htmlFor="yc-credential">Вход в YCLIENTS</label>
+   <label htmlFor="yc-credential">{sms?'Код из SMS':'Вход в YCLIENTS'}</label>
    <div className="phone-field">
-    {sms?<input id="yc-credential" key="code" aria-label="Код из SMS" placeholder="Код из SMS" inputMode="numeric" autoComplete="one-time-code" maxLength={8} readOnly={busy} autoFocus value={code} onChange={e=>{setCode(e.target.value);setError('')}}/>:
-     <input id="yc-credential" key="phone" aria-label="Телефон для входа в YCLIENTS" placeholder="Номер телефона" type="tel" autoComplete="tel" maxLength={24} readOnly={busy&&stage!=='checking'} value={phone} onChange={e=>{setPhone(e.target.value);setError('')}}/>}
-    {active&&<button type="button" aria-label={sms?'Изменить номер':'Очистить номер'} disabled={busy} onClick={()=>{setPhone('');setCode('');setStage('login');setError('')}}>×</button>}
+    <input ref={input} id="yc-credential" type="tel" inputMode="numeric" enterKeyHint="done"
+     placeholder={sms?'Код из SMS':'Номер телефона'} autoComplete={sms?'one-time-code':'tel'}
+     maxLength={24} value={sms?code:phone}
+     onFocus={()=>setFocused(true)} onBlur={()=>setFocused(false)}
+     onChange={e=>{
+      setError('')
+      if(!sms){setPhone(e.target.value);return}
+      if(busy&&!sending)return
+      const next=e.target.value.replace(/\D/g,'').slice(0,8)
+      setQuick(next.length>=4&&next.length-code.length>1)
+      setCode(next)
+     }}/>
+    {(sms||phone)&&<button type="button" aria-label={sms?'Изменить номер':'Очистить номер'} disabled={busy} onClick={()=>{
+      input.current?.blur();setFocused(false);setPhone('');setCode('');setQuick(false);setStage('login');setError('')
+    }}>×</button>}
    </div>
-   {sms&&<p>Код отправлен на {phone}</p>}
+   {sms&&<p>{sending?'Отправляем код…':'Код отправлен на '+phone}</p>}
    {alert}
   </form>}/>
 }

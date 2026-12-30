@@ -16,6 +16,7 @@ import {Promotions} from './Promotions';
 import {Lookbook} from './Lookbook';
 import {Preferences} from './Preferences';
 import './directory.css';
+import {History} from './History';
 import {Account,loginPreview} from './Account';
 import {Navigation,pin,type Page} from './Navigation';
 import {useMemo,useLayoutEffect,useEffect,useState,useRef, type KeyboardEvent} from 'react';
@@ -270,7 +271,7 @@ export function App(){
     </>}
     {page==='history'&&<>
      <button className="retry" onClick={()=>go('profile')}>‹ Аккаунт</button><h1>История посещений</h1>
-     <div className="paper">{visits.length?visits.map(v=><button className="map-row" key={v.start} onClick={()=>{showVisit(v);go('appointment')}}>{v.shop} · {msk(v.end,{dateStyle:'short',timeStyle:'short'})}</button>):'Записей пока нет'}</div></>}
+     <History login={()=>go('profile')}/></>}
     {page==='alerts'&&<>
      <button className="retry" onClick={()=>go('profile')}>‹ Аккаунт</button><h1>Уведомления</h1>
      <div className="paper"><Preferences/></div>
@@ -288,7 +289,7 @@ export function App(){
     </div></>}
    </section>}
   </main>
-  {page==='profile'&&loginAction?<button className="bottom-navigation login-action" type="submit" form="yc-login" disabled={loginAction==='Подождите…'}>{loginAction}</button>:page!=='branch'&&page!=='times'&&<Navigation page={page} go={next=>{setFromBranch(false);go(next)}}/>}
+  {page==='profile'&&loginAction?<button className="bottom-navigation login-action" type="submit" form="yc-login" onPointerDown={e=>e.preventDefault()} aria-busy={loginAction==='busy'} aria-disabled={loginAction==='busy'}>Подтвердить</button>:page!=='branch'&&page!=='times'&&<Navigation page={page} go={next=>{setFromBranch(false);go(next)}}/>}
   <Incoming accept={gift=>{if(!gifts.some(g=>g.code===gift.code))saveGifts([gift,...gifts]);go("profile")}}/>
   <dialog ref={dialog} className="masters" aria-labelledby="sheet-title" onCancel={e=>{if(panel!=='staff'){e.preventDefault();setPanel('staff')}}}>
    {panel==='staff'?<div className="roster">

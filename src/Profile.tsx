@@ -26,7 +26,7 @@ function Icon({name}:{name:keyof typeof icons}){
 function format(time:number,options:Intl.DateTimeFormatOptions){
  return new Intl.DateTimeFormat('ru-RU',{...options,timeZone:'Europe/Moscow'}).format(time);
 }
-export function Profile({sessionControl,visits,gifts,show,go,avatar,appointment,staff}:{sessionControl:ReactNode;visits:Appointment[];gifts:import("./Demo").Gift[];show:(v:Appointment)=>void;go:(page:Page)=>void;avatar:ReactNode;appointment?:Appointment;staff:()=>void}){
+export function Profile({sessionControl,logout,visits,gifts,show,go,avatar,appointment,staff}:{sessionControl:ReactNode;logout?:ReactNode;visits:Appointment[];gifts:import("./Demo").Gift[];show:(v:Appointment)=>void;go:(page:Page)=>void;avatar:ReactNode;appointment?:Appointment;staff:()=>void}){
  const [openedGift,setOpenedGift]=useState(0); const info=useRef<HTMLDialogElement>(null),barcode=useRef<HTMLDialogElement>(null),svg=useRef<SVGSVGElement>(null);
  const [now,setNow]=useState(Date.now);
  useEffect(()=>{
@@ -59,6 +59,7 @@ export function Profile({sessionControl,visits,gifts,show,go,avatar,appointment,
    <button onClick={()=>go('history')}><Icon name="history"/>История посещений<small>›</small></button>
    <button onClick={()=>go('alerts')}><Icon name="bell"/>Уведомления<small>›</small></button>
    <button onClick={()=>info.current?.showModal()}><Icon name="about"/>О приложении<small>›</small></button>
+   {logout}
   </div>
   <dialog className="notice" ref={info} aria-label="О приложении">
    <h2>KREMEN</h2><p>Версия {version} · {new Date().getFullYear()}</p>

@@ -6,10 +6,13 @@
 .inline-login p,.session p{font-size:14px;margin:9px 4px;color:#595959}
 .inline-login [role=alert],.session [role=alert]{color:#b32a22}
 .app-shell .bottom-navigation.login-action{background:#0073fa;color:white;justify-content:center;width:min(84%,400px);height:56px;border:0;font-weight:650;font-size:17px;box-shadow:0 6px 22px #0073fa33}
-@media(prefers-reduced-motion:no-preference){.login-action{animation:login-expand .2s ease-out}}
-@keyframes login-expand{from{width:178px}}
 .session{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px}
-.account-list .session button{min-height:46px;width:auto;color:#0065db;font-size:15px}
 .app-shell .login-action{bottom:calc(16px + max(var(--bottom),var(--keyboard-overlap,0px)))}
 .app-shell .account-screen{scroll-padding-bottom:calc(var(--nav-space) + var(--keyboard-overlap,0px))}
 .inline-login label{display:block;margin:0 0 9px;font-size:16px;font-weight:600;letter-spacing:-.03em;color:#101010}
+.account-list .logout{color:#c02c29;justify-content:center}
+.app-shell button.login-action,.app-shell button.login-action:active{left:0;right:0;margin-inline:auto;transform:none;transition:none;touch-action:manipulation}
+.app-shell .login-action[aria-busy=true]{background:#3269ad}
+.visit-row{padding:18px 0;border-bottom:1px solid #eee;line-height:1.4}
+.visit-row time,.visit-row span{display:block;color:#666;font-size:14px}
+.visit-row strong{display:block;margin:5px 0;font-size:18px;letter-spacing:-.4px}

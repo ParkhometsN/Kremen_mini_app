@@ -15,7 +15,8 @@
 (yc) {
  reverse_proxy https://partner-api.yclients.ru {
   header_up Host partner-api.yclients.ru
-  header_up Authorization "Bearer {env.YCLIENTS_PARTNER_TOKEN}"
+  header_up Authorization "Bearer {env.YCLIENTS_PARTNER_TOKEN}{args[0]}"
+  header_up -X-Yc-Session
   header_up Accept application/vnd.yclients.v2+json
   header_up -Cookie
   header_down -Set-Cookie
@@ -29,7 +30,13 @@ kremen.31.77.145.206.sslip.io {
  @catalog {
   method GET
   header Authorization "Bearer {env.EDGE_KEY}"
-  path_regexp ^/api/v1/((company|staff|book_services)/(733381|222373|1444327)|book_times/(733381|222373|1444327)/[0-9]{1,12}/[0-9]{4}-[0-9]{2}-[0-9]{2})$
+  path_regexp ^/api/v1/((company|staff|book_services)/(733381|222373|1444327|216348)|book_times/(733381|222373|1444327|216348)/[0-9]{1,12}/[0-9]{4}-[0-9]{2}-[0-9]{2})$
+ }
+ @history {
+  method GET
+  header Authorization "Bearer {env.EDGE_KEY}"
+  header X-Yc-Session *
+  path /api/v1/user/records
  }
  @login {
   method POST
@@ -39,11 +46,14 @@ kremen.31.77.145.206.sslip.io {
  request_body {
   max_size 2KB
  }
+ handle @history {
+  import yc ", User {http.request.header.X-Yc-Session}"
+ }
  handle @catalog {
-  import yc
+  import yc ""
  }
  handle @login {
-  import yc
+  import yc ""
  }
  handle {
   respond 404

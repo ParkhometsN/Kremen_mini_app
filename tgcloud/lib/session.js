@@ -8,7 +8,7 @@ export async function session(input,uid,kv,request){
   return {state:'login'}
  }
  const state=await kv.get(key,fresh)
- if(state?.verified)return {state:'profile',suffix:state.suffix}
+ if(state?.verified&&state.token)return {state:'profile',suffix:state.suffix}
  if(action==='status')return {state:'login'}
  if(action==='send'){
   const phone=input.phone
@@ -28,7 +28,7 @@ export async function session(input,uid,kv,request){
   const user=await request('user/auth',{phone:state.phone,code:input.code})
   if(!user?.user_token||!user.id||String(user.phone).replace(/\D/g,'')!==state.phone)return {error:'code'}
   const suffix=state.phone.slice(-4)
-  const saved=await kv.compareAndSwap(key,state,{verified:true,userId:user.id,suffix},{ttl:86400})
+  const saved=await kv.compareAndSwap(key,state,{verified:true,userId:user.id,suffix,token:user.user_token},{ttl:86400})
   return saved.ok?{state:'profile',suffix}:{error:'expired'}
  }
  return {error:'invalid'}
